@@ -1,0 +1,44 @@
+.df{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 35% 25%,#181233 0,#080910 48%,#04050a);color:#eef0ff;font-family:Inter,system-ui;animation:dfIn .55s ease both}.df header{height:88px;display:flex;align-items:center;justify-content:space-between;padding:0 42px;border-bottom:1px solid #ffffff18}.df h1{font-size:22px;margin:5px 0;text-transform:capitalize}.df-kicker{font-size:11px;letter-spacing:.25em;color:#9b83ff}.df button{border:1px solid #ffffff24;background:#ffffff0b;color:#eaeaff;border-radius:9px;padding:9px 13px;cursor:pointer}.df main{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:calc(100vh - 89px)}.df-stage{min-width:0;position:relative}.df aside{padding:28px;border-left:1px solid #ffffff18;overflow:auto;background:#070810bb}.df aside h3{margin-top:26px}.df aside p{color:#aeb1c8;line-height:1.5}.df aside img{width:100%;border-radius:12px;border:1px solid #ffffff18}.df-orb{position:absolute;right:28px;top:14px;width:62px;height:62px;z-index:3;transition:.7s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 14px #7655ff)}.df header>button{margin-right:82px}.df-wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.df-blueprint{font-size:100px;color:#8067ff;animation:pulse 1.5s infinite}.df-progress{width:min(430px,65vw);height:5px;background:#ffffff13;border-radius:9px;overflow:hidden;margin:22px}.df-progress i{display:block;height:100%;background:linear-gradient(90deg,#592dff,#d84dff);transition:width .5s}.df-status{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#ad9aff}.df-status--failed{color:#ff7f8d}.df-controls,.df-downloads{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.df-edit{display:flex;gap:7px}.df-edit input{min-width:0;flex:1;background:#ffffff0b;border:1px solid #ffffff20;border-radius:9px;color:white;padding:10px}.df-danger{margin-top:20px;color:#ff9da6!important}@keyframes dfIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}@keyframes pulse{50%{transform:scale(1.12);filter:drop-shadow(0 0 24px #7d5cff)}}@media(max-width:800px){.df main{grid-template-columns:1fr;overflow:auto}.df-stage{min-height:55vh}.df aside{border-left:0}.df header{padding:0 16px}.df header>button{margin-right:70px}}
+/* Preserve the complete Vesper visual stack in corner-assistant mode. */
+.df .df-orb{right:18px;top:3px;width:92px;height:92px;isolation:isolate}
+.df-orb-aura,.df-orb-rings,.df-orb-core{position:absolute;inset:0}
+.df-orb-aura{inset:-28px;opacity:.68;pointer-events:none;overflow:hidden;border-radius:50%;z-index:0}
+.df-orb-rings{inset:-17px;pointer-events:none;z-index:1}
+.df-orb-core{inset:14px;z-index:2}
+.df-provider{display:block;width:max-content;margin-top:10px;padding:5px 8px;border:1px solid #8d70ff55;border-radius:999px;color:#c9bcff;font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:#7458ff16}
+.df-palette{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.df-palette label{display:flex;flex-direction:column;align-items:center;gap:4px;color:#bfc1d8;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.df-palette input[type=color]{width:100%;height:38px;padding:2px;border:1px solid #ffffff24;border-radius:8px;background:#ffffff0b;cursor:pointer}.df-palette button{grid-column:1/-1}
+.df-assemble{width:100%;margin-top:18px;border-color:#9d7cff88!important;background:linear-gradient(135deg,#5525b755,#c245b833)!important}
+.df-catalog-search{width:100%;margin-top:8px}.df-assets{display:grid;gap:7px;margin:10px 0}.df-assets a{display:flex;gap:9px;align-items:center;padding:6px;border:1px solid #ffffff18;border-radius:8px;color:#eef0ff;text-decoration:none;background:#ffffff08}.df-assets img{width:50px!important;height:42px;object-fit:cover;border-radius:6px!important}.df-assets span{font-size:11px}.df-assets small{display:block;color:#999db5;margin-top:3px}
+.df-retry{margin-top:18px!important;border-color:#8d6cff!important;background:#6e45ff22!important}
+
+.df-hand-controls {
+  min-width: 0;
+  margin: 0 0 18px;
+  padding: 10px 12px 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+}
+.df-hand-controls legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.df-hand-controls > button {
+  width: 100%;
+}
+.df-hand-controls button[aria-pressed="true"] {
+  border-color: #9b83ff;
+  background: #6e45ff44;
+}
+.df-hand-controls small {
+  display: block;
+  margin-top: 8px;
+  color: #bfc1d8;
+  line-height: 1.45;
+}
+.df-hand-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}

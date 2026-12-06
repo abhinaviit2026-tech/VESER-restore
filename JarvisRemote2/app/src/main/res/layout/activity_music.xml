@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/jarvis_bg_dark"
+    android:padding="20dp">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="32dp"
+        android:layout_marginBottom="24dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="←"
+            android:textSize="18sp"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:textColor="@color/text_secondary" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="MUSIC CONTROL"
+            android:textSize="20sp"
+            android:textColor="@color/text_primary"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Song search -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilSongSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:hint="Play a song… (e.g. 'Lose Yourself')"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        app:boxStrokeColor="@color/jarvis_cyan"
+        app:hintTextColor="@color/text_secondary">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etSongSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_primary"
+            android:imeOptions="actionSearch"
+            android:inputType="text" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <Button
+        android:id="@+id/btnPlaySong"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginBottom="24dp"
+        android:text="▶  PLAY ON YOUTUBE"
+        style="@style/JarvisButton" />
+
+    <!-- Playback controls -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="20dp"
+        style="@style/JarvisCard.Active">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PLAYBACK CONTROLS"
+                android:textSize="10sp"
+                android:textColor="@color/text_dim"
+                android:letterSpacing="0.15"
+                android:layout_marginBottom="16dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPrev"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:text="⏮"
+                    android:textSize="18sp"
+                    style="@style/JarvisButton.Outlined" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPlayPause"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="6dp"
+                    android:text="⏸"
+                    android:textSize="18sp"
+                    style="@style/JarvisButton" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNext"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:text="⏭"
+                    android:textSize="18sp"
+                    style="@style/JarvisButton.Outlined" />
+            </LinearLayout>
+
+            <!-- Volume -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🔈"
+                    android:textSize="20sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderVolume"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="8dp"
+                    android:valueFrom="0"
+                    android:valueTo="100"
+                    android:value="50"
+                    app:thumbColor="@color/jarvis_cyan"
+                    app:trackColorActive="@color/jarvis_cyan"
+                    app:trackColorInactive="@color/card_stroke" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🔊"
+                    android:textSize="20sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Mood music section -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="MOOD MUSIC"
+        android:textSize="10sp"
+        android:textColor="@color/text_dim"
+        android:letterSpacing="0.15"
+        android:layout_marginBottom="12dp" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupMoods"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="😊 Happy" android:id="@+id/chipHappy" style="@style/Widget.Material3.Chip.Filter" app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan" />
+        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="😢 Sad" android:id="@+id/chipSad" style="@style/Widget.Material3.Chip.Filter" app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan" />
+        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="⚡ Energetic" android:id="@+id/chipEnergetic" style="@style/Widget.Material3.Chip.Filter" app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan" />
+        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="😴 Chill" android:id="@+id/chipChill" style="@style/Widget.Material3.Chip.Filter" app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan" />
+        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="😤 Angry" android:id="@+id/chipAngry" style="@style/Widget.Material3.Chip.Filter" app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan" />
+        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="🎉 Party" android:id="@+id/chipParty" style="@style/Widget.Material3.Chip.Filter" app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan" />
+        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="💪 Motivated" android:id="@+id/chipMotivated" style="@style/Widget.Material3.Chip.Filter" app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan" />
+        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="📚 Focused" android:id="@+id/chipFocused" style="@style/Widget.Material3.Chip.Filter" app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan" />
+    </com.google.android.material.chip.ChipGroup>
+
+</LinearLayout>

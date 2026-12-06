@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#f3f0e9">
+  <title>Vesper</title>
+  <link rel="stylesheet" href="vesper.css">
+</head>
+<body>
+  <main class="home" id="home">
+    <div class="grain"></div>
+    <header>
+      <span class="eyebrow">PERSONAL INTELLIGENCE</span>
+      <span class="live-status" id="liveStatus"><i></i><b>STANDBY</b></span>
+    </header>
+
+    <section class="identity">
+      <h1>VESPER</h1>
+      <p>Always within reach.</p>
+    </section>
+
+    <button class="presence" id="presence" aria-label="Wake Vesper">
+      <canvas id="auraCanvas"></canvas>
+      <div class="orb-shell">
+        <div class="orb-glow"></div>
+        <div class="orb"><span></span></div>
+        <div class="ring ring-one"></div>
+        <div class="ring ring-two"></div>
+        <div class="ring ring-three"></div>
+      </div>
+      <span class="wake-copy" id="wakeCopy">TAP TO WAKE</span>
+    </button>
+
+    <section class="work-sheet" id="workSheet" aria-hidden="true">
+      <div class="sheet-heading"><div><small>VESPER SPACE</small><h2>How can I help?</h2></div><button id="closeWork" aria-label="Close work menu">×</button></div>
+      <div class="bento-grid">
+        <button class="bento bento-wide" data-route="chat"><span class="icon">↗</span><div><b>Chat</b><small>Think it through together</small></div></button>
+        <button class="bento" data-route="schedule"><span class="icon">□</span><div><b>Schedule</b><small>Shape your day</small></div></button>
+        <button class="bento" data-route="cowork"><span class="icon">◎</span><div><b>Cowork</b><small>Focus with Vesper</small></div></button>
+        <button class="bento" data-route="pc_remote_hub"><span class="icon">⌁</span><div><b>PC Connect</b><small>Reach your desktop</small></div></button>
+        <button class="bento" data-route="plan"><span class="icon">＋</span><div><b>Plan</b><small>Turn intent into steps</small></div></button>
+      </div>
+    </section>
+
+    <nav class="dock" id="dock" aria-label="Vesper dock"></nav>
+  </main>
+  <script src="dock.js"></script>
+  <script src="vesper.js"></script>
+</body>
+</html>

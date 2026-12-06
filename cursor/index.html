@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VESPER</title>
+  </head>
+  <body>
+    <audio id="vesper-startup-audio" preload="auto"></audio>
+    <script>
+      const cachedOutput = localStorage.getItem('vesper.voiceOutput');
+      window.vesperStartupProfile = cachedOutput ? Promise.resolve(cachedOutput)
+        : fetch('./__vesper/startup-profile', { signal: AbortSignal.timeout(1000) })
+          .then(response => response.json()).then(profile => profile.output).catch(() => 'fish');
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

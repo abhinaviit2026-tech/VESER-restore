@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050b12" />
+  <title>VESPER // Voice Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="noise"></div>
+  <main>
+    <header>
+      <div class="brand"><i></i><span>VESPER</span><small>VOICE SYSTEM</small></div>
+      <div class="connection"><span id="statusDot"></span><b id="status">OFFLINE</b></div>
+    </header>
+    <section class="hero">
+      <div class="orb-shell" id="orb" role="button" tabindex="0" aria-label="Toggle voice session">
+        <div class="orbit one"></div><div class="orbit two"></div>
+        <div class="orb"><div class="core"></div></div>
+      </div>
+      <p class="eyebrow" id="eyebrow">VOICE INTERFACE STANDBY</p>
+      <h1 id="headline">Ready when you are.</h1>
+      <p class="hint">Speak naturally. Interrupt VESPER whenever you want.</p>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button id="toggle"><span class="mic">●</span><span id="toggleText">INITIALIZE</span></button>
+    </section>
+    <section class="lower">
+      <div class="settings">
+        <div class="console-head"><span>CONNECTION SETTINGS</span><span>SESSION ONLY</span></div>
+        <div class="fields">
+          <label>Gemini API key<input id="geminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Gemini key for Live + Flash" /></label>
+          <label>Fish Audio API key<input id="fishKey" type="password" autocomplete="off" spellcheck="false" placeholder="Fish Audio API key" /></label>
+          <label>Fish voice ID<input id="voiceId" type="text" autocomplete="off" spellcheck="false" placeholder="Your JARVIS-style voice model ID" /></label>
+        </div>
+        <p class="settings-note" id="settingsStatus">Enter credentials to use them for one session. Use a Fish voice ID you own or have permission to use.</p>
+      </div>
+      <div class="console">
+        <div class="console-head"><span>CONVERSATION LOG</span><button id="clear">CLEAR</button></div>
+        <div id="transcript" class="transcript"><p class="empty">No transmissions yet.</p></div>
+        <form id="textForm"><input id="textInput" autocomplete="off" placeholder="Or type a command…" disabled /><button aria-label="Send">↗</button></form>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

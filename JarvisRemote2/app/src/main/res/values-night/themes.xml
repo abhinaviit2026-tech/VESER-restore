@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Night mode theme — JARVIS is always dark, so night == day here.
+    Declared explicitly so Android doesn't override any colors.
+-->
+<resources>
+    <style name="Theme.JarvisRemote" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/jarvis_cyan</item>
+        <item name="colorPrimaryVariant">@color/jarvis_cyan_dim</item>
+        <item name="colorOnPrimary">@color/jarvis_bg_dark</item>
+        <item name="colorSecondary">@color/jarvis_blue_light</item>
+        <item name="colorOnSecondary">@color/jarvis_bg_dark</item>
+        <item name="android:colorBackground">@color/jarvis_bg_dark</item>
+        <item name="colorSurface">@color/jarvis_bg_card</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnBackground">@color/text_primary</item>
+        <item name="android:statusBarColor">@color/jarvis_bg_dark</item>
+        <item name="android:navigationBarColor">@color/jarvis_bg_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="colorError">@color/jarvis_red</item>
+        <item name="colorControlHighlight">@color/ripple_cyan</item>
+    </style>
+</resources>

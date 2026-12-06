@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>InstaAPI – Comment to DM Automation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d1a;color:#f0f0ff;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;overflow-x:hidden}
+
+/* ── Gradient ── */
+.ig{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af,#515bd4)}
+.ig-text{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ig-border{border:1px solid transparent;background:linear-gradient(#1a1a2e,#1a1a2e) padding-box,linear-gradient(135deg,#f58529,#dd2a7b,#8134af) border-box}
+
+/* ── Sidebar ── */
+#sb{width:220px;min-width:220px;background:rgba(255,255,255,.025);border-right:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+.sb-logo{padding:20px 16px 18px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px}
+.sb-logo-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.sb-sec{font-size:9.5px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.2);padding:14px 16px 5px;text-transform:uppercase}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 16px;margin:2px 8px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.5);transition:all .2s;position:relative}
+.sb-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.sb-item.on{background:linear-gradient(135deg,rgba(245,133,41,.18),rgba(129,52,175,.18));color:#fff}
+.sb-item.on::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:3px;height:18px;border-radius:2px;background:linear-gradient(#f58529,#dd2a7b)}
+.sb-foot{padding:14px 12px;border-top:1px solid rgba(255,255,255,.06);margin-top:auto;display:flex;align-items:center;gap:8px}
+.api-dot{width:8px;height:8px;border-radius:50%;background:#6b7280;flex-shrink:0}
+
+/* ── Main ── */
+#main{margin-left:220px;flex:1;padding:24px 28px;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.page-title{font-size:20px;font-weight:800}
+.page-sub{font-size:12px;opacity:.4;margin-top:2px}
+
+/* ── Stat cards ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.scard{border-radius:13px;padding:16px 18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);transition:border-color .2s}
+.scard:hover{border-color:rgba(221,42,123,.3)}
+.scard-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.5;margin-bottom:6px}
+.scard-val{font-size:24px;font-weight:800;line-height:1}
+.scard-sub{font-size:11px;opacity:.4;margin-top:4px}
+
+/* ── Cards ── */
+.card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px;transition:border-color .2s}
+.card:hover{border-color:rgba(221,42,123,.25)}
+.card-title{font-size:13.5px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+
+/* ── Grid ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+/* ── Buttons ── */
+.btn{border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.btn-ig{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);color:#fff}
+.btn-ig:hover{opacity:.85;transform:translateY(-1px)}
+.btn-ig:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-ghost{background:rgba(255,255,255,.07);color:#f0f0ff;border:1px solid rgba(255,255,255,.1)}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.btn-red{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.btn-red:hover{background:rgba(239,68,68,.28)}
+.btn-green{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px}
+
+/* ── Inputs ── */
+.inp{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 12px;color:#f0f0ff;font-size:13px;width:100%;outline:none;transition:border-color .2s;font-family:inherit}
+.inp:focus{border-color:#dd2a7b;box-shadow:0 0 0 3px rgba(221,42,123,.1)}
+.inp::placeholder{color:rgba(255,255,255,.22)}
+textarea.inp{resize:vertical;min-height:85px;line-height:1.5}
+select.inp{cursor:pointer}
+label{display:block;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.5);margin-bottom:5px}
+.fgrp{margin-bottom:12px}
+.frow{display:grid;gap:10px}
+
+/* ── Table ── */
+.tw{overflow-x:auto;border-radius:11px;border:1px solid rgba(255,255,255,.07)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:rgba(255,255,255,.04)}
+th{padding:10px 13px;text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.35);white-space:nowrap}
+td{padding:11px 13px;border-top:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+.td-clip{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-green{background:rgba(74,222,128,.15);color:#4ade80}
+.b-red{background:rgba(248,113,113,.15);color:#f87171}
+.b-yellow{background:rgba(250,204,21,.15);color:#facc15}
+.b-blue{background:rgba(96,165,250,.15);color:#60a5fa}
+.b-purple{background:rgba(192,132,252,.15);color:#c084fc}
+.b-gray{background:rgba(107,114,128,.15);color:#9ca3af}
+
+/* ── Toggle ── */
+.tog{position:relative;display:inline-flex;align-items:center;cursor:pointer;flex-shrink:0}
+.tog input{display:none}
+.tog-t{width:38px;height:21px;background:rgba(255,255,255,.15);border-radius:99px;position:relative;transition:background .2s}
+.tog-t::after{content:'';position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .2s}
+.tog input:checked~.tog-t{background:linear-gradient(90deg,#f58529,#dd2a7b)}
+.tog input:checked~.tog-t::after{left:20px}
+
+/* ── Modal ── */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:999;opacity:0;pointer-events:none;transition:opacity .22s}
+.mbg.on{opacity:1;pointer-events:all}
+.modal{background:#14142b;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto;transform:scale(.94) translateY(18px);transition:transform .22s}
+.mbg.on .modal{transform:scale(1) translateY(0)}
+.mtitle{font-size:16px;font-weight:800;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+.mclose{background:none;border:none;color:#fff;opacity:.4;cursor:pointer;font-size:20px;line-height:1;padding:0}
+
+/* ── Toast ── */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:1100;display:flex;flex-direction:column;gap:8px}
+.toast{background:#18182e;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 15px;display:flex;align-items:center;gap:9px;min-width:220px;animation:tIn .28s ease;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:13px}
+.toast.ok{border-color:rgba(74,222,128,.3)}
+.toast.err{border-color:rgba(248,113,113,.3)}
+.toast.info{border-color:rgba(96,165,250,.3)}
+@keyframes tIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Setup wizard ── */
+.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.step-done{background:rgba(74,222,128,.2);color:#4ade80}
+.step-todo{background:rgba(255,255,255,.08);color:rgba(255,255,255,.4)}
+.step-active{background:linear-gradient(135deg,#f58529,#dd2a7b);color:#fff}
+
+/* ── Comment feed ── */
+.cf-item{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);margin-bottom:8px;transition:border-color .2s}
+.cf-item.triggered{border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.04)}
+.cf-meta{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.cf-user{font-size:12px;font-weight:700}
+.cf-text{font-size:12px;color:rgba(255,255,255,.65)}
+.cf-kw{background:rgba(221,42,123,.25);color:#f472b6;padding:0 4px;border-radius:3px;font-weight:700}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:99px}
+
+/* ── Spinner ── */
+.spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:sp .65s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── Misc ── */
+.fade{animation:fd .35s ease}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:500}
+.kw-pill{background:rgba(221,42,123,.15);border-color:rgba(221,42,123,.3);color:#f472b6;font-weight:700;font-size:13px;padding:3px 11px}
+.empty{text-align:center;padding:36px;color:rgba(255,255,255,.28);font-size:13px}
+.sep{height:1px;background:rgba(255,255,255,.06);margin:14px 0}
+.row{display:flex;align-items:center;gap:8px}
+.lp{flex:1}
+.code{font-family:monospace;background:rgba(255,255,255,.07);border-radius:6px;padding:2px 7px;font-size:12px;color:#60a5fa}
+.copy-btn{background:none;border:1px solid rgba(255,255,255,.15);border-radius:6px;color:rgba(255,255,255,.5);padding:3px 8px;font-size:11px;cursor:pointer;transition:all .2s}
+.copy-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+
+.prog-track{background:rgba(255,255,255,.07);border-radius:99px;height:4px}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#f58529,#dd2a7b)}
+
+/* ── Ngrok banner ── */
+.ngrok-banner{background:linear-gradient(135deg,rgba(245,133,41,.12),rgba(129,52,175,.12));border:1px solid rgba(221,42,123,.25);border-radius:12px;padding:14px 16px;font-size:13px;margin-bottom:18px}
+
+@media(max-width:900px){#sb{display:none}#main{margin-left:0}.stats{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<nav id="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-icon ig">📸</div>
+    <div>
+      <div style="font-weight:800;font-size:13.5px">InstaAPI</div>
+      <div style="font-size:9.5px;opacity:.4;margin-top:1px">Comment → DM Bot</div>
+    </div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:6px 0">
+    <div class="sb-sec">Main</div>
+    <div class="sb-item on" data-p="dashboard">📊 Dashboard</div>
+    <div class="sb-item" data-p="triggers">⚡ Triggers</div>
+    <div class="sb-item" data-p="comments">💬 Comment Feed</div>
+    <div class="sb-item" data-p="logs">📋 DM Logs</div>
+    <div class="sb-sec">Setup</div>
+    <div class="sb-item" data-p="setup">🔧 API Setup</div>
+    <div class="sb-item" data-p="webhook">🌐 Webhook Setup</div>
+    <div class="sb-item" data-p="posts">🖼 My Posts</div>
+    <div class="sb-item" data-p="test">🧪 Test / Simulate</div>
+  </div>
+  <div class="sb-foot">
+    <div class="api-dot" id="api-dot"></div>
+    <span style="font-size:12px;opacity:.5" id="api-txt">Connecting…</span>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main id="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="ptitle">Dashboard</div>
+      <div class="page-sub" id="psub">Real-time Comment → DM automation via Instagram API</div>
+    </div>
+    <div class="row" style="gap:10px">
+      <div id="config-warn" style="display:none;font-size:12px;color:#facc15;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.2);border-radius:8px;padding:6px 12px">⚠ API not configured</div>
+      <button class="btn btn-ig" onclick="nav('triggers')">⚡ New Trigger</button>
+    </div>
+  </div>
+
+  <!-- ═════════ DASHBOARD ═════════ -->
+  <div id="p-dashboard" class="fade">
+    <div class="stats" id="stat-cards">
+      <div class="scard"><div class="scard-label">Comments Received</div><div class="scard-val ig-text" id="s-comments">–</div><div class="scard-sub">Total monitored</div></div>
+      <div class="scard"><div class="scard-label">DMs Triggered</div><div class="scard-val ig-text" id="s-triggered">–</div><div class="scard-sub">Keyword matched</div></div>
+      <div class="scard"><div class="scard-label">DMs Sent ✓</div><div class="scard-val ig-text" id="s-sent">–</div><div class="scard-sub">Successfully delivered</div></div>
+      <div class="scard"><div class="scard-label">Active Triggers</div><div class="scard-val ig-text" id="s-triggers">–</div><div class="scard-sub">Watching keywords</div></div>
+    </div>
+    <div class="g2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title">⚡ Active Triggers</div>
+        <div id="dash-triggers"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔥 Top Keywords (by DMs sent)</div>
+        <div id="dash-topkw"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div class="card-title" style="margin:0">💬 Recent Comments</div>
+        <button class="btn btn-ghost btn-sm" onclick="nav('comments')">View All →</button>
+      </div>
+      <div id="dash-comments"></div>
+    </div>
+  </div>
+
+  <!-- ═════════ TRIGGERS ═════════ -->
+  <div id="p-triggers" style="display:none" class="fade">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div style="font-size:15px;font-weight:700">⚡ Keyword Triggers</div>
+      <button class="btn btn-ig" onclick="openModal('trigModal')">＋ New Trigger</button>
+    </div>
+    <div class="card" style="margin-bottom:16px;background:rgba(245,133,41,.06);border-color:rgba(245,133,41,.2)">
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px">💡 How it works</div>
+      <div style="font-size:12px;opacity:.65;line-height:1.7">
+        1. Koi user teri post pe <strong>keyword</strong> comment kare (e.g. <span class="kw-pill">INFO</span> ya <span class="kw-pill">LINK</span>)<br/>
+        2. Webhook trigger hoga → backend detect karega<br/>
+        3. Automatic DM jayega us user ko with teri custom message 🚀
+      </div>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Keyword</th><th>Match Type</th><th>DM Message Preview</th><th>Post Filter</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="trig-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═════════ COMMENT FEED ═════════ -->
+  <div id="p-comments" style="display:none" class="fade">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font-size:15px;font-weight:700">💬 Live Comment Feed</div>
+      <div class="row" style="gap:8px">
+        <div class="pill"><div id="live-dot" style="width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 1.5s infinite"></div> Live</div>
+        <button class="btn btn-ghost btn-sm" onclick="loadComments()">🔄 Refresh</button>
+      </div>
+    </div>
+    <style>@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}</style>
+    <div id="comments-feed"></div>
+  </div>
+
+  <!-- ═════════ DM LOGS ═════════ -->
+  <div id="p-logs" style="display:none" class="fade">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font-size:15px;font-weight:700">📋 DM Logs</div>
+      <button class="btn btn-ghost btn-sm" onclick="loadLogs()">🔄 Refresh</button>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Recipient</th><th>Trigger Keyword</th><th>Message Sent</th><th>Status</th><th>Error</th><th>Sent At</th></tr></thead>
+        <tbody id="logs-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═════════ API SETUP ═════════ -->
+  <div id="p-setup" style="display:none" class="fade">
+    <div style="font-size:15px;font-weight:700;margin-bottom:16px">🔧 Instagram API Setup</div>
+
+    <!-- Steps guide -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">📋 Setup Steps (ek baar karna hai)</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div class="step-num step-todo">1</div>
+          <div>
+            <div style="font-size:13px;font-weight:600">Meta Developer App banao</div>
+            <div style="font-size:12px;opacity:.55;margin-top:3px">
+              <a href="https://developers.facebook.com/apps" target="_blank" style="color:#60a5fa">developers.facebook.com/apps</a> → Create App → Business type select karo
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div class="step-num step-todo">2</div>
+          <div>
+            <div style="font-size:13px;font-weight:600">Instagram product add karo</div>
+            <div style="font-size:12px;opacity:.55;margin-top:3px">App Dashboard → Add Product → Instagram Basic Display + Instagram Messaging</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div class="step-num step-todo">3</div>
+          <div>
+            <div style="font-size:13px;font-weight:600">Permissions add karo</div>
+            <div style="font-size:12px;opacity:.55;margin-top:3px">
+              <span class="code">instagram_manage_messages</span> &nbsp;
+              <span class="code">instagram_manage_comments</span> &nbsp;
+              <span class="code">pages_messaging</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div class="step-num step-todo">4</div>
+          <div>
+            <div style="font-size:13px;font-weight:600">Access Token generate karo</div>
+            <div style="font-size:12px;opacity:.55;margin-top:3px">
+              <a href="https://developers.facebook.com/tools/explorer" target="_blank" style="color:#60a5fa">Graph API Explorer</a> se <strong>Page Access Token</strong> lo (never-expiring ke liye long-lived token use karo)
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div class="step-num step-todo">5</div>
+          <div>
+            <div style="font-size:13px;font-weight:600">Neeche credentials bharo</div>
+            <div style="font-size:12px;opacity:.55;margin-top:3px">Save karo → Webhook Setup page pe jao</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">🔑 API Credentials</div>
+        <div class="fgrp"><label>Meta App ID</label><input class="inp" id="cfg-appid" placeholder="123456789012345" /></div>
+        <div class="fgrp"><label>App Secret</label><input class="inp" type="password" id="cfg-appsecret" placeholder="••••••••••••••••" /></div>
+        <div class="fgrp"><label>Instagram User ID (numeric)</label><input class="inp" id="cfg-igid" placeholder="17841400123456789" /><div style="font-size:11px;opacity:.4;margin-top:4px">Graph API Explorer me <code>me?fields=id</code> run karo</div></div>
+        <div class="fgrp"><label>Page / IG Access Token</label><textarea class="inp" id="cfg-token" style="min-height:70px;font-size:11px;font-family:monospace" placeholder="EAA...long token..."></textarea></div>
+        <div class="fgrp"><label>Webhook Verify Token (apna password banao)</label><input class="inp" id="cfg-verify" value="instaapi_secret_2024" /></div>
+        <button class="btn btn-ig" style="width:100%" onclick="saveConfig()">💾 Save & Verify</button>
+      </div>
+      <div class="card">
+        <div class="card-title">👤 Connected Account</div>
+        <div id="me-card">
+          <div class="empty">Save credentials to see account info</div>
+        </div>
+        <div class="sep"></div>
+        <div class="card-title">🔑 Long-Lived Token kaise banao</div>
+        <div style="font-size:12px;opacity:.6;line-height:1.7">
+          Short-lived token ko long-lived mein convert karo:<br/><br/>
+          <span class="code">GET /oauth/access_token</span><br/>
+          <span class="code">?grant_type=fb_exchange_token</span><br/>
+          <span class="code">&client_id=APP_ID</span><br/>
+          <span class="code">&client_secret=APP_SECRET</span><br/>
+          <span class="code">&fb_exchange_token=SHORT_TOKEN</span><br/><br/>
+          Ya use karo: <a href="https://developers.facebook.com/tools/accesstoken" target="_blank" style="color:#60a5fa">Access Token Debugger</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ WEBHOOK SETUP ═════════ -->
+  <div id="p-webhook" style="display:none" class="fade">
+    <div style="font-size:15px;font-weight:700;margin-bottom:16px">🌐 Webhook Setup</div>
+
+    <div class="ngrok-banner">
+      <div style="font-weight:700;margin-bottom:6px">🚇 Ngrok (Local testing ke liye)</div>
+      <div style="font-size:12px;opacity:.7;line-height:1.7;margin-bottom:10px">
+        Instagram ko ek public HTTPS URL chahiye webhook ke liye. Local testing ke liye ngrok use karo:
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:12px"><span style="opacity:.5">1. Install:</span> <span class="code">winget install Ngrok.Ngrok</span> <button class="copy-btn" onclick="copyText('winget install Ngrok.Ngrok')">copy</button></div>
+        <div style="font-size:12px"><span style="opacity:.5">2. Run:</span> <span class="code">ngrok http 8000</span> <button class="copy-btn" onclick="copyText('ngrok http 8000')">copy</button></div>
+        <div style="font-size:12px"><span style="opacity:.5">3. Copy the</span> <span class="code">https://xxxx.ngrok-free.app</span> <span style="opacity:.5">URL from ngrok output</span></div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">🔗 Subscribe to Webhooks</div>
+        <div class="fgrp">
+          <label>Your Public URL (ngrok ya server)</label>
+          <input class="inp" id="wh-url" placeholder="https://xxxx.ngrok-free.app" />
+          <div style="font-size:11px;opacity:.4;margin-top:4px">Webhook endpoint: <span id="wh-full" style="color:#60a5fa">https://…/webhook</span></div>
+        </div>
+        <button class="btn btn-ig" style="width:100%;margin-bottom:10px" onclick="subscribeWebhook()" id="sub-btn">📡 Subscribe Now</button>
+        <div id="sub-result"></div>
+        <div class="sep"></div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">Meta Dashboard Settings</div>
+        <div style="font-size:12px;opacity:.6;line-height:1.8">
+          1. App Dashboard → <strong>Webhooks</strong><br/>
+          2. Instagram object select karo<br/>
+          3. Callback URL: <span class="code" id="wh-show">https://your-url/webhook</span><br/>
+          4. Verify Token: <span class="code" id="wh-vtoken">instaapi_secret</span><br/>
+          5. <strong>comments</strong> field subscribe karo ✓
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">✅ Webhook Checklist</div>
+        <div style="display:flex;flex-direction:column;gap:10px" id="wh-checklist">
+          <div style="display:flex;gap:10px;align-items:center;font-size:13px">
+            <span id="chk-cfg" style="font-size:16px">⭕</span> API credentials configured
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:13px">
+            <span id="chk-url">⭕</span> Public URL set
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:13px">
+            <span id="chk-sub">⭕</span> Webhook subscribed
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:13px">
+            <span id="chk-trig">⭕</span> At least 1 trigger active
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">🧪 Test Webhook</div>
+        <div style="font-size:12px;opacity:.6;margin-bottom:10px">Meta Dashboard → Webhooks → Send Test button use karo. Ya neeche Test page pe simulate karo.</div>
+        <button class="btn btn-ghost btn-sm" style="width:100%" onclick="nav('test')">🧪 Go to Test Page →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ MY POSTS ═════════ -->
+  <div id="p-posts" style="display:none" class="fade">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font-size:15px;font-weight:700">🖼 My Recent Posts</div>
+      <button class="btn btn-ghost btn-sm" onclick="loadPosts()">🔄 Refresh</button>
+    </div>
+    <div style="font-size:12px;opacity:.5;margin-bottom:14px">Post ID copy karke trigger mein "Post Filter" mein paste karo — specific post ke comments monitor karne ke liye.</div>
+    <div id="posts-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px"></div>
+  </div>
+
+  <!-- ═════════ TEST / SIMULATE ═════════ -->
+  <div id="p-test" style="display:none" class="fade">
+    <div style="font-size:15px;font-weight:700;margin-bottom:16px">🧪 Test & Simulate</div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">🎭 Simulate a Comment</div>
+        <div style="font-size:12px;opacity:.6;margin-bottom:14px;line-height:1.6">
+          Real webhook ke bina comment simulate karo. Backend trigger check karega aur agar keyword match hua to DM bhejega (real API token hone pe actually jayega).
+        </div>
+        <div class="fgrp"><label>Commenter Username</label><input class="inp" id="sim-user" placeholder="test_follower" /></div>
+        <div class="fgrp"><label>Commenter IG User ID</label><input class="inp" id="sim-id" placeholder="1234567890 (ya test_id)" value="sim_test_user" /></div>
+        <div class="fgrp"><label>Comment Text</label><input class="inp" id="sim-text" placeholder="INFO" /></div>
+        <div class="fgrp"><label>Post ID (optional)</label><input class="inp" id="sim-post" placeholder="17854360229135492" /></div>
+        <button class="btn btn-ig" style="width:100%;margin-bottom:8px" id="sim-btn" onclick="simulate()">🚀 Simulate Comment</button>
+        <div id="sim-result"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📤 Test DM (Direct Send)</div>
+        <div style="font-size:12px;opacity:.6;margin-bottom:14px;line-height:1.6">
+          Kisi specific IG User ID pe directly ek test DM bhejo. User ne pehle tumhare account se interact kiya hona chahiye.
+        </div>
+        <div class="fgrp"><label>Recipient Instagram User ID</label><input class="inp" id="tdm-id" placeholder="17841400123456789" /></div>
+        <div class="fgrp"><label>Message</label><textarea class="inp" id="tdm-msg" placeholder="Hello! This is a test DM from InstaAPI 👋"></textarea></div>
+        <button class="btn btn-ig" style="width:100%;margin-bottom:8px" id="tdm-btn" onclick="testDM()">📤 Send Test DM</button>
+        <div id="tdm-result"></div>
+        <div class="sep"></div>
+        <div class="card-title">📋 Webhook Payload Preview</div>
+        <div style="font-size:11px;font-family:monospace;background:rgba(0,0,0,.3);border-radius:8px;padding:12px;color:#60a5fa;line-height:1.6;overflow-x:auto" id="wh-preview">
+          <!-- shown after simulate -->
+          Simulate karo to payload preview dekhne ke liye...
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══ MODALS ══ -->
+<!-- Trigger Modal -->
+<div class="mbg" id="trigModal">
+  <div class="modal">
+    <div class="mtitle">
+      <span id="trig-modal-title">⚡ New Trigger</span>
+      <button class="mclose" onclick="closeModal('trigModal')">×</button>
+    </div>
+    <input type="hidden" id="trig-edit-id"/>
+
+    <div class="fgrp">
+      <label>Keyword (jo comment mein hona chahiye)</label>
+      <input class="inp" id="trig-kw" placeholder="e.g.  INFO  ya  LINK chahiye  ya  price" />
+    </div>
+
+    <div class="fgrp">
+      <label>Match Type</label>
+      <select class="inp" id="trig-match">
+        <option value="contains">Contains – comment mein keyword kahin bhi ho</option>
+        <option value="exact">Exact – sirf wahi keyword ho</option>
+        <option value="startswith">Starts With – comment isse shuru ho</option>
+      </select>
+    </div>
+
+    <div class="fgrp">
+      <label>DM Message (jo user ko jayega)</label>
+      <textarea class="inp" id="trig-msg" style="min-height:110px" placeholder="Hey {{username}} 👋&#10;&#10;Thanks for commenting! Here's the link you asked for:&#10;https://yourlink.com&#10;&#10;Let me know if you have questions! 😊"></textarea>
+      <div style="font-size:11px;opacity:.4;margin-top:4px">Variables: <span class="code">{{username}}</span> <span class="code">{{first_name}}</span></div>
+    </div>
+
+    <div class="fgrp">
+      <label>Post Filter (optional – specific post ID, warna sab posts monitor hogi)</label>
+      <input class="inp" id="trig-post" placeholder="17854360229135492  (khali chhodo = all posts)" />
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-ig" style="flex:1" onclick="saveTrigger()">💾 Save Trigger</button>
+      <button class="btn btn-ghost" onclick="closeModal('trigModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+const API = 'http://localhost:8000';
+
+// ── Navigation ─────────────────────────────────
+const PAGE_TITLES = {
+  dashboard:'Dashboard', triggers:'Keyword Triggers',
+  comments:'Comment Feed', logs:'DM Logs',
+  setup:'API Setup', webhook:'Webhook Setup',
+  posts:'My Posts', test:'Test & Simulate'
+};
+const PAGE_SUBS = {
+  dashboard:'Real-time Comment → DM Automation via Instagram Graph API',
+  triggers:'Define keyword rules — comment karega to DM jayega',
+  comments:'Har comment jo webhook se receive hua',
+  logs:'Saare sent DMs ka record',
+  setup:'Instagram Graph API credentials configure karo',
+  webhook:'Webhook subscription setup karo',
+  posts:'Recent posts — Post ID copy karo triggers ke liye',
+  test:'Comment simulate karo ya direct DM test karo'
+};
+
+function nav(page) {
+  document.querySelectorAll('[id^=p-]').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.sb-item').forEach(n => n.classList.remove('on'));
+  const sec = document.getElementById('p-' + page);
+  if (sec) { sec.style.display = ''; sec.classList.add('fade'); }
+  const nav_el = document.querySelector(`[data-p="${page}"]`);
+  if (nav_el) nav_el.classList.add('on');
+  document.getElementById('ptitle').textContent = PAGE_TITLES[page] || page;
+  document.getElementById('psub').textContent = PAGE_SUBS[page] || '';
+  loadPage(page);
+}
+document.querySelectorAll('.sb-item').forEach(n => n.addEventListener('click', () => nav(n.dataset.p)));
+
+function loadPage(p) {
+  const fn = { dashboard:loadDashboard, triggers:loadTriggers, comments:loadComments,
+                logs:loadLogs, setup:loadSetup, webhook:loadWebhook,
+                posts:loadPosts, test:()=>{} }[p];
+  if (fn) fn();
+}
+
+// ── Fetch helpers ──────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  const json = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(json.detail || r.statusText);
+  return json;
+}
+const GET = p => api('GET', p);
+const POST = (p,b) => api('POST', p, b);
+const PUT = (p,b) => api('PUT', p, b);
+const PATCH = p => api('PATCH', p);
+const DEL = p => api('DELETE', p);
+
+// ── API Status ─────────────────────────────────
+async function checkAPI() {
+  try {
+    const s = await GET('/api/stats');
+    setStatus(true);
+    // Check config
+    const cfg = await GET('/api/config');
+    document.getElementById('config-warn').style.display = cfg.configured ? 'none' : '';
+  } catch { setStatus(false); }
+}
+function setStatus(ok) {
+  document.getElementById('api-dot').style.background = ok ? '#4ade80' : '#f87171';
+  document.getElementById('api-txt').textContent = ok ? 'API Online' : 'API Offline';
+}
+
+// ── Dashboard ──────────────────────────────────
+async function loadDashboard() {
+  const s = await GET('/api/stats').catch(() => null);
+  if (!s) return;
+  document.getElementById('s-comments').textContent = s.total_comments.toLocaleString();
+  document.getElementById('s-triggered').textContent = s.total_triggered.toLocaleString();
+  document.getElementById('s-sent').textContent = s.total_sent.toLocaleString();
+  document.getElementById('s-triggers').textContent = s.active_triggers;
+
+  // Top keywords
+  const tkEl = document.getElementById('dash-topkw');
+  if (!s.top_keywords.length) { tkEl.innerHTML = '<div class="empty">No DMs sent yet</div>'; }
+  else {
+    const max = Math.max(...s.top_keywords.map(k => k.count), 1);
+    tkEl.innerHTML = s.top_keywords.map(k => `
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span class="kw-pill">${k.keyword}</span><span style="opacity:.6">${k.count} DMs</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.round(k.count/max*100)}%"></div></div>
+      </div>`).join('');
+  }
+
+  // Active triggers
+  const trigs = await GET('/api/triggers').catch(() => []);
+  const dtEl = document.getElementById('dash-triggers');
+  const active = trigs.filter(t => t.active);
+  if (!active.length) { dtEl.innerHTML = '<div class="empty">No active triggers — <a onclick="nav(\'triggers\')" style="color:#60a5fa;cursor:pointer">add one</a></div>'; }
+  else { dtEl.innerHTML = active.map(t => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+      <div>
+        <span class="kw-pill">${t.keyword}</span>
+        <span style="font-size:11px;opacity:.45;margin-left:8px">${t.match_type}</span>
+      </div>
+      <span class="badge b-green">● Active</span>
+    </div>`).join('');}
+
+  // Recent comments
+  const comments = await GET('/api/comments?limit=5').catch(() => []);
+  const dcEl = document.getElementById('dash-comments');
+  if (!comments.length) { dcEl.innerHTML = '<div class="empty">No comments yet — webhook ke baad ayenge</div>'; }
+  else { dcEl.innerHTML = comments.map(c => renderCommentCard(c)).join(''); }
+}
+
+// ── Triggers ───────────────────────────────────
+let _triggers = [];
+async function loadTriggers() {
+  _triggers = await GET('/api/triggers').catch(() => []);
+  const tbody = document.getElementById('trig-tbody');
+  if (!_triggers.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">No triggers yet. Add one!</td></tr>'; return;
+  }
+  tbody.innerHTML = _triggers.map(t => `<tr>
+    <td><span class="kw-pill">${t.keyword}</span></td>
+    <td><span class="badge b-blue">${t.match_type}</span></td>
+    <td class="td-clip" style="max-width:200px;font-size:12px;opacity:.7" title="${t.dm_message}">${t.dm_message.slice(0,60)}${t.dm_message.length>60?'…':''}</td>
+    <td style="font-size:11px;opacity:.5">${t.post_filter || '<span style="opacity:.35">All posts</span>'}</td>
+    <td>
+      <label class="tog">
+        <input type="checkbox" ${t.active ? 'checked' : ''} onchange="toggleTrigger(${t.id})">
+        <div class="tog-t"></div>
+      </label>
+    </td>
+    <td>
+      <div style="display:flex;gap:5px">
+        <button class="btn btn-ghost btn-xs" onclick="editTrigger(${t.id})">✏ Edit</button>
+        <button class="btn btn-red btn-xs" onclick="deleteTrigger(${t.id})">🗑</button>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+function openTriggerModal(id) {
+  document.getElementById('trig-edit-id').value = '';
+  document.getElementById('trig-kw').value = '';
+  document.getElementById('trig-match').value = 'contains';
+  document.getElementById('trig-msg').value = '';
+  document.getElementById('trig-post').value = '';
+  document.getElementById('trig-modal-title').textContent = '⚡ New Trigger';
+  openModal('trigModal');
+}
+
+function editTrigger(id) {
+  const t = _triggers.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('trig-edit-id').value = id;
+  document.getElementById('trig-kw').value = t.keyword;
+  document.getElementById('trig-match').value = t.match_type;
+  document.getElementById('trig-msg').value = t.dm_message;
+  document.getElementById('trig-post').value = t.post_filter || '';
+  document.getElementById('trig-modal-title').textContent = '✏ Edit Trigger';
+  openModal('trigModal');
+}
+
+async function saveTrigger() {
+  const id = document.getElementById('trig-edit-id').value;
+  const body = {
+    keyword: document.getElementById('trig-kw').value.trim(),
+    match_type: document.getElementById('trig-match').value,
+    dm_message: document.getElementById('trig-msg').value.trim(),
+    post_filter: document.getElementById('trig-post').value.trim(),
+    active: 1,
+  };
+  if (!body.keyword || !body.dm_message) { toast('Keyword aur DM message dono bharo', 'err'); return; }
+  try {
+    if (id) await PUT(`/api/triggers/${id}`, body);
+    else await POST('/api/triggers', body);
+    closeModal('trigModal');
+    toast(id ? 'Trigger updated!' : 'Trigger created! ⚡', 'ok');
+    loadTriggers();
+  } catch (e) { toast('Error: ' + e.message, 'err'); }
+}
+
+async function toggleTrigger(id) {
+  const r = await PATCH(`/api/triggers/${id}/toggle`);
+  toast(r.active ? 'Trigger activated ✅' : 'Trigger paused', 'info');
+}
+
+async function deleteTrigger(id) {
+  await DEL(`/api/triggers/${id}`);
+  toast('Trigger deleted', 'info');
+  loadTriggers();
+}
+
+// ── Comments ───────────────────────────────────
+async function loadComments() {
+  const comments = await GET('/api/comments?limit=100').catch(() => []);
+  const el = document.getElementById('comments-feed');
+  if (!comments.length) { el.innerHTML = '<div class="empty">No comments yet.<br/>Webhook receive hone ke baad yahan dikhenge 👆</div>'; return; }
+  el.innerHTML = comments.map(c => renderCommentCard(c)).join('');
+}
+
+function renderCommentCard(c) {
+  const isTriggered = c.triggered;
+  return `<div class="cf-item${isTriggered ? ' triggered' : ''}">
+    <div class="cf-meta">
+      <div class="cf-user">@${c.commenter_name}</div>
+      ${isTriggered ? '<span class="badge b-green">✓ DM Sent</span>' : '<span class="badge b-gray">No match</span>'}
+      <span style="font-size:10px;opacity:.35;margin-left:auto">${c.received_at.split('T').join(' ').slice(0,16)}</span>
+    </div>
+    <div class="cf-text">${escHtml(c.comment_text)}</div>
+    ${c.post_id ? `<div style="font-size:10px;opacity:.3;margin-top:3px">Post: ${c.post_id}</div>` : ''}
+  </div>`;
+}
+
+// ── Logs ───────────────────────────────────────
+async function loadLogs() {
+  const logs = await GET('/api/logs?limit=200').catch(() => []);
+  const tbody = document.getElementById('logs-tbody');
+  if (!logs.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">No DMs sent yet</td></tr>'; return; }
+  tbody.innerHTML = logs.map(l => `<tr>
+    <td style="font-weight:600">@${l.recipient_name}</td>
+    <td><span class="kw-pill" style="font-size:11px">${l.trigger_id || '–'}</span></td>
+    <td class="td-clip" style="font-size:12px;opacity:.65">${escHtml(l.message_sent?.slice(0,60) || '–')}…</td>
+    <td>${l.status === 'sent' ? '<span class="badge b-green">✓ Sent</span>' : '<span class="badge b-red">✗ Failed</span>'}</td>
+    <td style="font-size:11px;color:#f87171;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.error || ''}</td>
+    <td style="font-size:11px;opacity:.4">${l.sent_at?.slice(0,16) || ''}</td>
+  </tr>`).join('');
+}
+
+// ── API Setup ─────────────────────────────────
+async function loadSetup() {
+  const cfg = await GET('/api/config').catch(() => null);
+  if (!cfg) return;
+  document.getElementById('cfg-appid').value = cfg.app_id || '';
+  document.getElementById('cfg-igid').value = cfg.ig_user_id || '';
+  document.getElementById('cfg-verify').value = cfg.verify_token || '';
+  if (cfg.configured) loadMe();
+}
+
+async function saveConfig() {
+  const body = {
+    app_id: document.getElementById('cfg-appid').value.trim(),
+    app_secret: document.getElementById('cfg-appsecret').value.trim(),
+    access_token: document.getElementById('cfg-token').value.trim(),
+    ig_user_id: document.getElementById('cfg-igid').value.trim(),
+    verify_token: document.getElementById('cfg-verify').value.trim(),
+  };
+  if (!body.access_token || !body.ig_user_id) { toast('Access Token aur IG User ID required hai', 'err'); return; }
+  await POST('/api/config', body);
+  toast('Config saved! Account verify ho raha hai…', 'ok');
+  loadMe();
+}
+
+async function loadMe() {
+  const el = document.getElementById('me-card');
+  el.innerHTML = '<div style="display:flex;gap:8px;align-items:center"><div class="spin"></div> Loading…</div>';
+  try {
+    const me = await GET('/api/me');
+    if (me.error) throw new Error(me.error.message);
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        ${me.profile_picture_url ? `<img src="${me.profile_picture_url}" style="width:48px;height:48px;border-radius:50%;object-fit:cover"/>` : '<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#f58529,#dd2a7b);display:flex;align-items:center;justify-content:center;font-size:20px">👤</div>'}
+        <div>
+          <div style="font-weight:700">@${me.username || me.name || '–'}</div>
+          <div style="font-size:12px;opacity:.5">ID: ${me.id}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:18px;font-weight:700">${(me.followers_count||0).toLocaleString()}</div>
+          <div style="font-size:10px;opacity:.4">Followers</div>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:18px;font-weight:700">${(me.media_count||0).toLocaleString()}</div>
+          <div style="font-size:10px;opacity:.4">Posts</div>
+        </div>
+      </div>
+      <div class="badge b-green" style="margin-top:10px;width:100%;justify-content:center;padding:6px">✓ Account Connected!</div>`;
+    toast('Account verified! ✅', 'ok');
+  } catch (e) {
+    el.innerHTML = `<div style="color:#f87171;font-size:13px">❌ ${e.message}</div>`;
+    toast('Token invalid: ' + e.message, 'err');
+  }
+}
+
+// ── Webhook ────────────────────────────────────
+async function loadWebhook() {
+  const cfg = await GET('/api/config').catch(() => ({}));
+  document.getElementById('wh-vtoken').textContent = cfg.verify_token || 'instaapi_secret';
+  document.getElementById('chk-cfg').textContent = cfg.configured ? '✅' : '⭕';
+  const trigs = await GET('/api/triggers').catch(() => []);
+  document.getElementById('chk-trig').textContent = trigs.some(t => t.active) ? '✅' : '⭕';
+  // URL update
+  document.getElementById('wh-url').addEventListener('input', function() {
+    const url = this.value.trim().replace(/\/$/, '');
+    document.getElementById('wh-full').textContent = url ? url + '/webhook' : 'https://…/webhook';
+    document.getElementById('wh-show').textContent = url ? url + '/webhook' : 'https://your-url/webhook';
+    document.getElementById('chk-url').textContent = url ? '✅' : '⭕';
+  });
+}
+
+async function subscribeWebhook() {
+  const url = document.getElementById('wh-url').value.trim().replace(/\/$/, '');
+  if (!url) { toast('URL enter karo', 'err'); return; }
+  const btn = document.getElementById('sub-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Subscribing…';
+  try {
+    const r = await api('POST', `/api/subscribe-webhook?callback_url=${encodeURIComponent(url)}`, undefined);
+    document.getElementById('sub-result').innerHTML = `<div style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:8px;padding:10px;font-size:12px;margin-top:8px;word-break:break-all"><pre style="opacity:.7">${JSON.stringify(r, null, 2)}</pre></div>`;
+    document.getElementById('chk-sub').textContent = '✅';
+    toast('Webhook subscribed! ✅', 'ok');
+  } catch (e) {
+    document.getElementById('sub-result').innerHTML = `<div style="color:#f87171;font-size:12px;margin-top:8px">Error: ${e.message}</div>`;
+    toast('Subscription failed: ' + e.message, 'err');
+  }
+  btn.disabled = false; btn.innerHTML = '📡 Subscribe Now';
+}
+
+// ── Posts ──────────────────────────────────────
+async function loadPosts() {
+  const r = await GET('/api/posts').catch(() => null);
+  const el = document.getElementById('posts-grid');
+  if (!r || !r.data) { el.innerHTML = '<div class="empty">No posts or API not configured</div>'; return; }
+  el.innerHTML = r.data.map(p => `
+    <div class="card" style="padding:14px">
+      <div style="font-size:11px;font-weight:700;margin-bottom:6px;opacity:.6">${p.media_type}</div>
+      <div style="font-size:12px;opacity:.7;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${p.caption?.slice(0,100) || '(no caption)'}</div>
+      <div style="font-size:11px;opacity:.4;margin-bottom:8px">${p.timestamp?.slice(0,10) || ''}</div>
+      <div style="display:flex;gap:6px;font-size:12px;margin-bottom:10px">
+        <span>❤️ ${p.like_count||0}</span>
+        <span>💬 ${p.comments_count||0}</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <span class="code" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px">${p.id}</span>
+        <button class="copy-btn" onclick="copyText('${p.id}');toast('Post ID copied!','ok')">copy</button>
+      </div>
+      <a href="${p.permalink}" target="_blank" style="display:block;margin-top:8px;font-size:11px;color:#60a5fa;text-decoration:none">View Post →</a>
+    </div>`).join('');
+}
+
+// ── Test / Simulate ────────────────────────────
+async function simulate() {
+  const btn = document.getElementById('sim-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Processing…';
+  const body = {
+    from_name: document.getElementById('sim-user').value.trim() || 'test_user',
+    from_id: document.getElementById('sim-id').value.trim() || 'sim_test_123',
+    comment_text: document.getElementById('sim-text').value.trim(),
+    post_id: document.getElementById('sim-post').value.trim() || 'test_post',
+  };
+  if (!body.comment_text) { toast('Comment text enter karo', 'err'); btn.disabled=false; btn.innerHTML='🚀 Simulate Comment'; return; }
+
+  // Show payload preview
+  const fakePayload = {
+    object: "instagram",
+    entry: [{ id: "YOUR_IG_ID", changes: [{ field: "comments", value: {
+      id: `comment_${Date.now()}`, text: body.comment_text,
+      media: { id: body.post_id },
+      from: { id: body.from_id, username: body.from_name }
+    }}]}]
+  };
+  document.getElementById('wh-preview').textContent = JSON.stringify(fakePayload, null, 2);
+
+  try {
+    const r = await POST('/api/simulate', body);
+    document.getElementById('sim-result').innerHTML = `<div class="badge b-green" style="margin-top:8px;padding:8px 12px">✅ ${r.message}</div>`;
+    toast('Comment simulated! DM logs check karo 👇', 'ok');
+    setTimeout(loadDashboard, 1500);
+  } catch (e) {
+    document.getElementById('sim-result').innerHTML = `<div style="color:#f87171;font-size:12px;margin-top:8px">Error: ${e.message}</div>`;
+    toast('Error: ' + e.message, 'err');
+  }
+  btn.disabled=false; btn.innerHTML='🚀 Simulate Comment';
+}
+
+async function testDM() {
+  const btn = document.getElementById('tdm-btn');
+  const id = document.getElementById('tdm-id').value.trim();
+  const msg = document.getElementById('tdm-msg').value.trim();
+  if (!id || !msg) { toast('Recipient ID aur message dono bharo', 'err'); return; }
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> Sending…';
+  try {
+    const r = await api('POST', `/api/test-dm?recipient_id=${encodeURIComponent(id)}&message=${encodeURIComponent(msg)}`, undefined);
+    document.getElementById('tdm-result').innerHTML = r.ok
+      ? `<div class="badge b-green" style="margin-top:8px;padding:8px 12px">✅ DM Sent! Message ID: ${r.message_id||'–'}</div>`
+      : `<div style="color:#f87171;font-size:12px;margin-top:8px">❌ ${r.error}</div>`;
+    if (r.ok) toast('DM sent! ✅', 'ok'); else toast('DM failed: ' + r.error, 'err');
+  } catch (e) { toast('Error: ' + e.message, 'err'); }
+  btn.disabled=false; btn.innerHTML='📤 Send Test DM';
+}
+
+// ── Modal helpers ──────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('on'); }
+function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+document.querySelectorAll('.mbg').forEach(bg =>
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('on'); })
+);
+
+// Override new trigger button on triggers page
+document.querySelector('.btn-ig[onclick="nav(\'triggers\')"]')?.removeAttribute('onclick');
+document.querySelectorAll('.btn-ig').forEach(b => {
+  if (b.textContent.includes('New Trigger')) b.onclick = () => { nav('triggers'); setTimeout(() => openModal('trigModal'), 100); };
+});
+
+// ── Toast ──────────────────────────────────────
+function toast(msg, type='info') {
+  const icons = { ok:'✅', err:'❌', info:'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => { el.style.transition='all .3s'; el.style.opacity='0'; el.style.transform='translateY(8px)'; setTimeout(()=>el.remove(),300); }, 3500);
+}
+
+// ── Utils ──────────────────────────────────────
+function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function copyText(t) { navigator.clipboard.writeText(t).catch(()=>{}); }
+
+// ── Boot ──────────────────────────────────────
+(async () => {
+  await checkAPI();
+  loadDashboard();
+  setInterval(checkAPI, 15000);
+  // Auto-refresh comment feed & logs
+  setInterval(() => {
+    const active = document.querySelector('[id^=p-]:not([style*=none])');
+    if (!active) return;
+    const id = active.id.replace('p-', '');
+    if (id === 'comments') loadComments();
+    else if (id === 'logs') loadLogs();
+    else if (id === 'dashboard') loadDashboard();
+  }, 8000);
+})();
+</script>
+</body>
+</html>

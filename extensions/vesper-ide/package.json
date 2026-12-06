@@ -1,0 +1,25 @@
+{
+  "name": "vesper-ide-bridge",
+  "displayName": "Vesper IDE Bridge",
+  "description": "Shares active editor, diagnostics and terminal context with the local Vesper Screen Brain.",
+  "version": "0.1.0",
+  "publisher": "vesper-local",
+  "engines": { "vscode": "^1.93.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [{ "command": "vesper.captureContext", "title": "Vesper: Capture IDE Context Now" }],
+    "configuration": {
+      "title": "Vesper IDE Bridge",
+      "properties": {
+        "vesper.enabled": { "type": "boolean", "default": true, "description": "Share local IDE context with Vesper." },
+        "vesper.workspaceRoot": { "type": "string", "default": "", "description": "Optional absolute Vesper workspace root." },
+        "vesper.includeSelection": { "type": "boolean", "default": true, "description": "Include selected editor text (maximum 4000 characters)." }
+      }
+    }
+  },
+  "scripts": { "check": "node --check extension.js" },
+  "license": "UNLICENSED",
+  "private": true
+}

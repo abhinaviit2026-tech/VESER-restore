@@ -1,0 +1,102 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# VESPER intelligent router configuration.
+#
+# This file is the ONLY place routing behaviour is defined — the algorithm in
+# router.py reads it at runtime and never hardcodes a model. Retune routing by
+# editing this file; no code change or redeploy of logic required.
+#
+# For each task the router takes the candidate list below, filters it by the
+# caller's subscription + provider availability + circuit state + required
+# capability, then re-ranks the survivors by a weighted blend of the static
+# `quality` hint and LIVE provider stats (success rate, latency, cost, uptime).
+# The result is an ordered fallback chain.
+# ──────────────────────────────────────────────────────────────────────────────
+version: 1
+
+# Default scoring weights (overridable per mode). Must conceptually sum to ~1.
+weights:
+  quality: 0.40   # static capability hint + measured quality
+  uptime: 0.25    # observed success rate
+  latency: 0.20   # observed EWMA latency (lower is better)
+  cost: 0.15      # model price (lower is better)
+
+# A request whose estimated prompt token count exceeds this is rerouted to the
+# `long_context` task regardless of its detected content type.
+long_context_threshold: 16000
+
+# Half-open circuit candidates are still tried but down-weighted by this factor.
+half_open_penalty: 0.5
+
+# ── Per-task ranked candidates (provider:model) ────────────────────────────────
+tasks:
+  code:
+    - {provider: anthropic, model: claude-opus-4-8,      quality: 0.99}
+    - {provider: openai,    model: gpt-4o,               quality: 0.93}
+    - {provider: deepseek,  model: deepseek-chat,        quality: 0.90}
+    - {provider: glm,       model: glm-4-plus,           quality: 0.82}
+
+  reasoning:
+    - {provider: anthropic, model: claude-opus-4-8,      quality: 0.97}
+    - {provider: deepseek,  model: deepseek-reasoner,    quality: 0.95}
+    - {provider: openai,    model: o3-mini,              quality: 0.94}
+
+  math:
+    - {provider: deepseek,  model: deepseek-reasoner,    quality: 0.95}
+    - {provider: openai,    model: o3-mini,              quality: 0.94}
+    - {provider: anthropic, model: claude-opus-4-8,      quality: 0.93}
+
+  creative:
+    - {provider: anthropic, model: claude-opus-4-8,      quality: 0.97}
+    - {provider: openai,    model: gpt-4o,               quality: 0.90}
+    - {provider: gemini,    model: gemini-2.5-pro,       quality: 0.88}
+
+  translation:
+    - {provider: gemini,    model: gemini-2.5-flash,     quality: 0.9}
+    - {provider: openai,    model: gpt-4o-mini,          quality: 0.88}
+    - {provider: glm,       model: glm-4-flash,          quality: 0.8}
+
+  research:                       # reasoning model + web search where available
+    - {provider: gemini,    model: gemini-2.5-pro,       quality: 0.92, features: [web_search]}
+    - {provider: anthropic, model: claude-opus-4-8,      quality: 0.95}
+    - {provider: deepseek,  model: deepseek-reasoner,    quality: 0.88}
+
+  vision:
+    - {provider: gemini,    model: gemini-2.5-flash,     quality: 0.9}
+    - {provider: openai,    model: gpt-4o,               quality: 0.92}
+    - {provider: anthropic, model: claude-sonnet-4-6,    quality: 0.9}
+    - {provider: glm,       model: glm-4v-plus,          quality: 0.8}
+
+  long_context:
+    - {provider: gemini,    model: gemini-2.5-pro,       quality: 0.95}
+    - {provider: kimi,      model: moonshot-v1-128k,     quality: 0.9}
+    - {provider: anthropic, model: claude-sonnet-4-6,    quality: 0.9}
+
+  chat:                           # fast, low-cost casual conversation (default)
+    - {provider: groq,      model: llama-3.1-8b-instant, quality: 0.78}
+    - {provider: gemini,    model: gemini-2.0-flash,     quality: 0.82}
+    - {provider: glm,       model: glm-4-flash,          quality: 0.75}
+
+  embeddings:
+    - {provider: openai,    model: text-embedding-3-small, quality: 0.9}
+    - {provider: gemini,    model: text-embedding-004,     quality: 0.88}
+    - {provider: glm,       model: embedding-3,            quality: 0.8}
+
+# ── Mode overrides ─────────────────────────────────────────────────────────────
+# auto   : use the task list unchanged (DEFAULT)
+# fast   : optimise latency, restrict to fast providers
+# cheap  : optimise cost
+# best   : optimise quality
+# offline: compatibility mode; Gemini-only now that local model execution is removed
+modes:
+  auto: {}
+  fast:
+    prefer: [gemini, groq]
+    weights: {latency: 0.6, uptime: 0.2, quality: 0.15, cost: 0.05}
+  cheap:
+    prefer: [gemini, glm, deepseek, groq]
+    weights: {cost: 0.65, quality: 0.2, uptime: 0.1, latency: 0.05}
+  best:
+    prefer: [anthropic, openai, gemini, deepseek]
+    weights: {quality: 0.8, uptime: 0.15, latency: 0.03, cost: 0.02}
+  offline:
+    only: [gemini]

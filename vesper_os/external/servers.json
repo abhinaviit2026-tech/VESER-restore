@@ -1,0 +1,40 @@
+{
+  "_comment": "External Model Context Protocol servers to mount. Each is launched as a subprocess and its tools are namespaced ext.<name>.<tool>. Enable with --mount-external or MOUNT_EXTERNAL_MCP=true. Disabled by default so a missing 'uvx'/'npx' never blocks startup.",
+  "servers": [
+    {
+      "name": "gmail",
+      "enabled": true,
+      "command": ["node", "${VESPER_PROJECT_ROOT}/extensions/gmail-mcp-server/dist/index.js"],
+      "cwd": "${VESPER_PROJECT_ROOT}/extensions/gmail-mcp-server",
+      "env": {
+        "GMAIL_OAUTH_PATH": "${VESPER_PROJECT_ROOT}/vesper_os/runtime/tokens/gmail_client_secret.json",
+        "GMAIL_CREDENTIALS_PATH": "${VESPER_PROJECT_ROOT}/vesper_os/runtime/tokens/gmail_mcp_credentials.json"
+      }
+    },
+    {
+      "name": "fetch",
+      "enabled": false,
+      "command": ["uvx", "mcp-server-fetch"],
+      "env": {}
+    },
+    {
+      "name": "filesystem",
+      "enabled": false,
+      "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."],
+      "env": {}
+    },
+    {
+      "name": "sqlite",
+      "enabled": false,
+      "command": ["npx", "-y", "@modelcontextprotocol/server-sqlite", "./data.db"],
+      "env": {}
+    },
+    {
+      "name": "activepieces",
+      "enabled": false,
+      "command": ["npx", "-y", "@activepieces/mcp-server"],
+      "env": {"AP_API_KEY": "${ACTIVEPIECES_API_KEY}", "AP_HOST": "http://localhost:8080"},
+      "_comment": "Business workflow automation via Activepieces. Enable when Activepieces server is running."
+    }
+  ]
+}

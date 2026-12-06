@@ -1,0 +1,19 @@
+# JARVIS Remote Server requirements
+# Run: pip install -r requirements.txt
+
+# Gemini Live client used by vesper_live.py
+google-genai>=1.0.0
+python-dotenv>=1.0.0
+
+# Windows UI Automation for the installed WhatsApp desktop app.
+pywinauto==0.6.9
+
+flask==3.0.3
+flask-socketio==5.3.6
+python-socketio==5.11.3
+python-engineio==4.9.1
+eventlet==0.36.1
+
+# Optional but recommended for async performance
+gevent==24.2.1
+gevent-websocket==0.10.1

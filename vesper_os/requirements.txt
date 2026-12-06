@@ -1,0 +1,61 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  VESPER OS dependencies (additive to the monolith's requirements).
+#  The framework core needs NOTHING beyond the Python standard library.
+#  Connectors pull their own libs; install only what you use.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Core LLM / bridge fallback ───────────────────────────────────────────────
+google-generativeai>=0.8.0          # planner + answers (also used by vesper.py)
+
+# ── Web UI bridge (vesper_bridge.py — WebSocket server for vesper-rishu-main) ──
+websockets>=12.0                    # ws://localhost:8765 bridge to the React UI
+
+# ── Web / API connectors (web, github, slack, notion, discord, trello,
+#    linear, gitlab, maps, youtube) ────────────────────────────────────────────
+requests>=2.31.0
+beautifulsoup4>=4.12.0              # web.scrape / youtube scrape fallback
+pypdf>=4.0.0                        # web.pdf_extract
+
+# ── Google Workspace connector (shared OAuth) ────────────────────────────────
+google-api-python-client>=2.120.0
+google-auth>=2.28.0
+google-auth-oauthlib>=1.2.0
+
+# ── Docker connector (optional — falls back to the docker CLI) ───────────────
+docker>=7.0.0
+
+# ── Config ───────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0               # optional; a minimal parser is used if absent
+
+# ── Tests ────────────────────────────────────────────────────────────────────
+pytest>=8.0.0
+
+# Live Screen Brain: native Windows accessibility/UI Automation tree.
+pywinauto>=0.6.9; platform_system == "Windows"
+
+# NOTE: Meta (WhatsApp/Instagram) and the autonomous browser tool reuse the
+# selenium/playwright stack already declared by the monolith's requirements.
+
+# ── LangGraph orchestration (gradual planner/executor replacement) ────────────
+langgraph>=0.2.0
+
+# ── Browser-use production browser agent ──────────────────────────────────────
+browser-use>=0.1.0
+
+# ── Qdrant vector memory (replaces in-memory ChromaDB) ────────────────────────
+qdrant-client>=1.9.0
+
+# ── Langfuse tracing/observability ────────────────────────────────────────────
+langfuse>=2.0.0
+
+# ── LiteLLM universal model gateway ──────────────────────────────────────────
+litellm>=1.40.0
+
+# ── GPT Researcher deep research worker ───────────────────────────────────────
+gpt-researcher>=0.9.0
+
+# ── Temporal durable job engine (future) ──────────────────────────────────────
+temporalio>=1.5.0
+
+# ── Windows UI automation (enhanced) ─────────────────────────────────────────
+# pywinauto already listed above; windowsagent is optional

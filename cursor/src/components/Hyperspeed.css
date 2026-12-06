@@ -1,0 +1,12 @@
+#lights {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: absolute;
+}
+
+/* scoped to the Hyperspeed mount so it doesn't resize the Orb / aurora / rings canvases */
+#lights canvas {
+  width: 100%;
+  height: 100%;
+}

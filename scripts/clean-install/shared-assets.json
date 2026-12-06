@@ -1,0 +1,11 @@
+{
+  "NEXIA_Final/assets/filaments.png": "JarvisRemote2/app/src/main/assets/nexia/assets/filaments.png",
+  "NEXIA_Final/assets/flow.png": "JarvisRemote2/app/src/main/assets/nexia/assets/flow.png",
+  "NEXIA_Final/assets/glow.png": "JarvisRemote2/app/src/main/assets/nexia/assets/glow.png",
+  "NEXIA_Final/assets/idle.png": "JarvisRemote2/app/src/main/assets/nexia/assets/idle.png",
+  "NEXIA_Final/assets/listening.png": "JarvisRemote2/app/src/main/assets/nexia/assets/listening.png",
+  "NEXIA_Final/assets/speaking.png": "JarvisRemote2/app/src/main/assets/nexia/assets/speaking.png",
+  "NEXIA_Final/assets/thinking.png": "JarvisRemote2/app/src/main/assets/nexia/assets/thinking.png",
+  "SAARTHI_Repair/assets/void-body.png": "cursor/src/features/saarthi/assets/void-body.png",
+  "SAARTHI_Repair/assets/void-nebula.webp": "cursor/src/features/saarthi/assets/void-nebula.webp"
+}

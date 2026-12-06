@@ -1,0 +1,382 @@
+.page {
+  position: relative;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #07050f;
+}
+
+/* Keep the scene mounted behind the other views. */
+.home-scene,
+.home {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
+}
+
+.home-scene--hidden { visibility: hidden; pointer-events: none; }
+.home { pointer-events: none; }
+.home-recap { pointer-events: auto; }
+
+.home--zoom {
+  animation: zoomIntoHome 0.42s cubic-bezier(0.6, 0, 0.85, 0.2) forwards;
+}
+
+@keyframes zoomIntoHome {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(14);
+    opacity: 0;
+    filter: brightness(1.1);
+  }
+}
+
+/* Legacy HomeVisual component */
+.orb-layer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(40vmin, 360px);
+  height: min(40vmin, 360px);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  /* smooths the amplitude-driven breathe while speaking */
+  transition: transform 0.09s ease-out;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.orb-layer.home-visual:focus-visible {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(233, 230, 255, 0.7), 0 0 38px rgba(139, 92, 255, 0.45);
+}
+
+.particle-home-visual {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(197, 88, 255, 0.65));
+}
+
+.particle-home-visual canvas {
+  display: block;
+  pointer-events: none !important;
+}
+
+/* listening → subtle breathing pulse on the orb */
+.orb-layer--listening {
+  animation: orbListenPulse 1.8s ease-in-out infinite;
+}
+@keyframes orbListenPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50%      { transform: translate(-50%, -50%) scale(1.05); }
+}
+
+/* ---------- Boot / loading screen ---------- */
+.boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  animation: bootFade 0.4s ease;
+}
+@keyframes bootFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.boot-status {
+  position: absolute;
+  z-index: 4;
+  top: calc(clamp(16px, 3vw, 32px) + 2.7rem);
+  left: clamp(16px, 3vw, 32px);
+  max-width: calc(100% - 32px);
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.15em;
+  color: #b7aee0;
+  text-transform: uppercase;
+  opacity: 0.85;
+  animation: bootStatusBlink 1.6s ease-in-out infinite;
+}
+@keyframes bootStatusBlink {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 0.95; }
+}
+
+.wordmark {
+  position: absolute;
+  z-index: 3;
+  top: clamp(16px, 3vw, 32px);
+  left: clamp(16px, 3vw, 32px);
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 300;
+  letter-spacing: 0.37em;
+  color: #e9e6ff;
+  text-transform: uppercase;
+  pointer-events: none;
+  text-shadow: 0 0 40px rgba(82, 39, 255, 0.5);
+}
+
+.home-recap{position:fixed;z-index:8;left:28px;bottom:100px;width:min(360px,calc(100vw - 56px));box-sizing:border-box;padding:16px;border:1px solid #a888ff44;border-radius:15px;background:#0c0915dd;color:#eee9ff;backdrop-filter:blur(16px);box-shadow:0 18px 55px #0009;animation:workReveal .35s ease}.home-recap span{display:block;font-size:9px;letter-spacing:.17em;color:#a98cff}.home-recap b{display:block;margin:9px 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.home-recap p{font-size:10px;color:#91899e}.home-recap div{display:flex;gap:7px}.home-recap button{border:1px solid #7957d4;border-radius:8px;background:#2a1850;color:#fff;padding:7px 10px;cursor:pointer}.home-recap button:last-child{background:transparent;border-color:#ffffff1c;color:#aaa}
+.home-voice-error{position:absolute;z-index:8;left:50%;bottom:90px;transform:translateX(-50%);width:min(520px,calc(100vw - 32px));box-sizing:border-box;padding:12px 16px;border:1px solid #ff7b8c88;border-radius:10px;background:#270d1fe8;color:#ffe5e9;text-align:center;font-size:13px;line-height:1.5}
+.social-session-panel{position:fixed;z-index:30;right:28px;bottom:100px;width:min(390px,calc(100vw - 56px));max-height:55vh;overflow:auto;box-sizing:border-box;padding:16px;border:1px solid #936dff66;border-radius:16px;background:#0b0814ee;color:#f1ecff;backdrop-filter:blur(18px);box-shadow:0 22px 70px #000b;animation:workReveal .3s ease}.social-session-head{display:flex;align-items:center;justify-content:space-between}.social-session-head span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#aa8cff}.social-session-head button{border:0;background:transparent;color:#aaa;font-size:20px;cursor:pointer}.social-session-panel>b{display:block;margin:8px 0 4px;font-size:15px}.social-session-panel>p{margin:0;color:#a9a1b5;font-size:11px}.social-session-log{margin-top:12px;display:grid;gap:10px}.social-session-log>div{padding:10px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff0d}.social-session-log small{color:#9177d7;font-size:9px}.social-session-log p{margin:3px 0 8px;font-size:11px;line-height:1.4;white-space:pre-wrap}.social-session-log p:last-child{margin-bottom:0;color:#ddd3ff}
+
+.ar-loading{position:fixed;inset:0;display:grid;place-items:center;background:#050509;color:#9c82e6;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+
+/* ---------- Work page ---------- */
+.work {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #07050f;
+  animation: workReveal 0.38s ease forwards;
+}
+
+@keyframes workReveal {
+  0% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.work-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.work-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem 1rem 6rem;
+  width: 100%;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+
+.work-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  font-weight: 300;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: #e9e6ff;
+  text-transform: uppercase;
+  text-shadow: 0 0 30px rgba(139, 92, 255, 0.5);
+}
+
+/* ---------- Hyperspeed page (opened from a Work bento card) ---------- */
+.hyper {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  animation: workReveal 0.38s ease forwards;
+}
+
+.hyper-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.hyper-inner {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 8vh;
+  gap: 1.2rem;
+  pointer-events: none; /* let the mouse drive Hyperspeed underneath */
+}
+
+.hyper-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 5vw, 3rem);
+  font-weight: 300;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: #e9e6ff;
+  text-transform: uppercase;
+  text-shadow: 0 0 30px rgba(139, 92, 255, 0.6);
+}
+
+.hyper-back {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 92, 255, 0.5);
+  background: rgba(20, 10, 46, 0.45);
+  color: #d9d2ff;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.hyper-back:hover {
+  background: rgba(82, 39, 255, 0.35);
+  transform: translateY(-1px);
+}
+
+/* ---------- Settings page ---------- */
+.settings {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #07050f;
+  animation: workReveal 0.38s ease forwards;
+}
+
+/* LiquidEther fills the whole viewport behind the content */
+.settings-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.settings-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem 1rem 6rem;
+  pointer-events: none;
+}
+
+.settings-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  font-weight: 300;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: #e9e6ff;
+  text-transform: uppercase;
+  text-shadow: 0 0 30px rgba(139, 92, 255, 0.5);
+}
+
+/* Icon dock — present on every page, top of stacking */
+.dock-wrap {
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 1.5rem;
+  display: flex;
+  justify-content: center;
+  transform-origin: bottom center;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease;
+  will-change: transform;
+}
+
+/* On the chat page the dock shrinks so the chat box reads clearly… */
+.dock-wrap--mini {
+  transform: scale(0.5);
+  opacity: 0.78;
+}
+
+/* …and smoothly grows back to full size on hover */
+.dock-wrap--mini:hover {
+  transform: scale(1);
+  opacity: 1;
+}
+.vesper-power {
+  position: fixed;
+  z-index: 60;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.vesper-power button,
+.vesper-power p {
+  border: 1px solid #f39cac55;
+  border-radius: 9px;
+  background: #25121e;
+  color: #ffe9ef;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.vesper-power button { cursor: pointer; }
+.vesper-power button:hover:not(:disabled) { background: #402033; }
+.vesper-power button:disabled { opacity: .75; cursor: default; }
+.vesper-power p { max-width: 240px; margin: 0; }
+
+@media (max-width: 850px) {
+  .vesper-power { bottom: max(98px, calc(env(safe-area-inset-bottom) + 98px)); }
+}
+
+.work-notice-stack {
+  position: fixed;
+  z-index: 40;
+  right: 24px;
+  bottom: 88px;
+  width: min(320px, calc(100vw - 48px));
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.work-notice {
+  padding: 14px 16px;
+  color: #f1eaff;
+  background: #171022;
+  border: 1px solid #8259c2;
+  border-radius: 12px;
+}
+
+.work-notice p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.web-sources {
+  position: fixed;
+  bottom: 82px;
+  right: 20px;
+  z-index: 55;
+  width: min(310px, 92vw);
+  padding: 12px;
+  background: #151020;
+  color: #eee8fb;
+  border: 1px solid #413253;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.web-sources > button { float: right; }
+.web-sources summary { cursor: pointer; }
+.web-sources a { color: #c6a7ff; overflow-wrap: anywhere; }

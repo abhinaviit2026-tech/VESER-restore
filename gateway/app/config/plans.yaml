@@ -1,0 +1,32 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Subscription plans. Edit limits/providers/features here — no code change.
+# `null` for daily_requests / monthly_tokens means "unmetered".
+# `providers: ["*"]` means every registered provider is allowed.
+# ──────────────────────────────────────────────────────────────────────────────
+plans:
+  free:
+    display_name: "Free"
+    daily_requests: 200
+    monthly_tokens: 100000
+    rpm: 10
+    monthly_credits_usd: 0
+    providers: [gemini, groq]
+    features: [stream]
+
+  pro:
+    display_name: "Pro"
+    daily_requests: 10000
+    monthly_tokens: 5000000
+    rpm: 60
+    monthly_credits_usd: 50
+    providers: [gemini, groq, openai, anthropic, deepseek]
+    features: [stream, vision, embeddings]
+
+  enterprise:
+    display_name: "Enterprise"
+    daily_requests: null
+    monthly_tokens: 100000000
+    rpm: 600
+    monthly_credits_usd: 1000
+    providers: ["*"]
+    features: [stream, vision, embeddings, web_search, tools]

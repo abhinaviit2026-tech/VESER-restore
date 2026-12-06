@@ -1,0 +1,12 @@
+# Secrets & OAuth caches — never commit
+config/.env
+.env
+runtime/tokens/
+runtime/logs/
+*_client_secret.json
+google.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/

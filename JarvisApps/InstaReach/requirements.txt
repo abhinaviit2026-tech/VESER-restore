@@ -1,0 +1,4 @@
+instagrapi
+fastapi
+uvicorn[standard]
+pillow

@@ -1,0 +1,12 @@
+# Secrets & generated artifacts — never commit these
+.env
+API_KEY.txt
+*.db
+vesper_gateway.db
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/

@@ -1,0 +1,590 @@
+.chat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #07050f;
+  animation: chatReveal 0.5s ease forwards;
+}
+
+@keyframes chatReveal {
+  0% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* FloatingLines background */
+.chat-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Glass shell holding the history bar + the chat */
+.chat-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 760px);
+  height: min(86vh, 820px);
+  border-radius: 24px;
+  border: 1px solid rgba(124, 92, 255, 0.25);
+  background: rgba(14, 10, 28, 0.55);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 30px 80px -30px rgba(82, 39, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+/* ---------- History bar: one folder + swipeable white page-tabs ---------- */
+.history-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid rgba(124, 92, 255, 0.18);
+  background: rgba(10, 7, 22, 0.35);
+}
+
+.history-folder {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* the single folder icon button */
+.folder-ico {
+  width: 66px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  padding-top: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.folder-ico--open {
+  transform: translateY(-2px) scale(1.04);
+}
+
+/* keep the folder a clean static icon — clicks go to the button, not its internals */
+.folder-ico .folder {
+  pointer-events: none;
+}
+
+.history-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  text-indent: 0.25em;
+  color: #b9b1e6;
+  flex: 1;
+}
+
+/* popover that drops out of the folder showing 3 white pages */
+.hist-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.7rem 1.5rem;
+  width: 440px;
+  max-width: 78vw;
+  border-radius: 16px;
+  background: rgba(20, 15, 38, 0.96);
+  border: 1px solid rgba(124, 92, 255, 0.35);
+  box-shadow: 0 26px 60px -20px rgba(0, 0, 0, 0.85);
+  animation: popOut 0.22s ease;
+}
+
+@keyframes popOut {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.hist-pop::before {
+  /* little pointer up to the folder */
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 26px;
+  width: 12px;
+  height: 12px;
+  background: rgba(20, 15, 38, 0.96);
+  border-left: 1px solid rgba(124, 92, 255, 0.35);
+  border-top: 1px solid rgba(124, 92, 255, 0.35);
+  transform: rotate(45deg);
+}
+
+.hist-nav {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 92, 255, 0.35);
+  background: rgba(124, 92, 255, 0.12);
+  color: #ded8ff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.hist-nav:hover:not(:disabled) {
+  background: rgba(124, 92, 255, 0.3);
+}
+.hist-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* clip the sliding stack */
+.hist-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hist-stack {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+/* custom slide animation — replays on each page change via React key */
+.hist-stack[data-dir='right'] {
+  animation: slideFromRight 0.34s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+.hist-stack[data-dir='left'] {
+  animation: slideFromLeft 0.34s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(46px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-46px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* a white "page" representing one chat */
+.page-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.2rem;
+  height: 90px;
+  padding: 0.55rem 0.6rem;
+  border-radius: 6px 6px 4px 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 3px solid #7c5cff;
+  background: linear-gradient(180deg, #ffffff, #ece7fa);
+  color: #1b1430;
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.6);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  /* slight fanned-paper tilt */
+  transform: rotate(calc((var(--i) - 1) * 2deg));
+}
+
+.page-card:hover {
+  transform: translateY(-4px) rotate(0deg);
+  box-shadow: 0 14px 26px -12px rgba(82, 39, 255, 0.75);
+}
+
+.page-card--active {
+  border-color: #7c5cff;
+  box-shadow: 0 0 0 2px rgba(124, 92, 255, 0.4), 0 12px 24px -12px rgba(82, 39, 255, 0.8);
+}
+
+.page-card-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-card-sub {
+  font-size: 0.72rem;
+  color: #6a5f87;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hist-dots {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.hist-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(124, 92, 255, 0.35);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.hist-dot.on {
+  background: #7c5cff;
+  transform: scale(1.3);
+}
+
+.new-chat {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 92, 255, 0.4);
+  background: rgba(124, 92, 255, 0.14);
+  color: #ded8ff;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.new-chat:hover {
+  background: rgba(124, 92, 255, 0.3);
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.1rem 1.4rem;
+  border-bottom: 1px solid rgba(124, 92, 255, 0.18);
+}
+
+.chat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #7c5cff;
+  box-shadow: 0 0 14px 2px rgba(124, 92, 255, 0.9);
+  flex-shrink: 0;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* connected → live green pulse; offline → dim grey */
+.chat-dot--on {
+  background: #43e0a0;
+  box-shadow: 0 0 14px 2px rgba(67, 224, 160, 0.85);
+  animation: dotPulse 2s ease-in-out infinite;
+}
+.chat-dot--off {
+  background: #5b566f;
+  box-shadow: none;
+}
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.7; }
+  50%      { opacity: 1; }
+}
+
+/* error / offline reply bubble */
+.bubble--error {
+  background: rgba(255, 90, 120, 0.12) !important;
+  border: 1px solid rgba(255, 90, 120, 0.35) !important;
+  color: #ffb3c2 !important;
+}
+
+/* "typing…" three-dot indicator */
+.typing-dots {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 2px 2px;
+}
+.typing-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b9aef0;
+  display: inline-block;
+  animation: typingBounce 1.2s ease-in-out infinite;
+}
+.typing-dots i:nth-child(2) { animation-delay: 0.18s; }
+.typing-dots i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes typingBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+  40%           { transform: translateY(-5px); opacity: 1; }
+}
+
+.chat-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #e9e6ff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Messages */
+.chat-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 92, 255, 0.5) transparent;
+}
+
+.chat-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: rgba(124, 92, 255, 0.4);
+  border-radius: 8px;
+}
+
+.msg {
+  display: flex;
+  max-width: 78%;
+}
+
+.msg--me {
+  align-self: flex-end;
+  justify-content: flex-end;
+}
+
+.msg--bot {
+  align-self: flex-start;
+}
+
+.bubble {
+  padding: 0.7rem 0.95rem;
+  border-radius: 18px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #ece9ff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.msg--me .bubble {
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.85), rgba(82, 39, 255, 0.85));
+  border-color: rgba(124, 92, 255, 0.6);
+  border-bottom-right-radius: 6px;
+}
+
+.msg--bot .bubble {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom-left-radius: 6px;
+}
+
+.bubble-text {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bubble-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.bubble-img {
+  width: 130px;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bubble-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #d9d4ff;
+}
+
+.bubble-file-name {
+  font-size: 0.82rem;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Attachment preview row */
+.attach-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem 0;
+}
+
+.attach-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.4rem;
+  border-radius: 10px;
+  background: rgba(124, 92, 255, 0.14);
+  border: 1px solid rgba(124, 92, 255, 0.3);
+  color: #ded8ff;
+}
+
+.attach-thumb {
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+.attach-fileicon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #b9aaff;
+}
+
+.attach-name {
+  font-size: 0.78rem;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attach-x {
+  border: none;
+  background: transparent;
+  color: #c9c2ff;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.15rem;
+}
+.attach-x:hover {
+  color: #fff;
+}
+
+/* Composer */
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem 1.1rem;
+  border-top: 1px solid rgba(124, 92, 255, 0.18);
+}
+
+.plus-wrap {
+  position: relative;
+}
+
+.plus-btn,
+.send-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 92, 255, 0.4);
+  background: rgba(124, 92, 255, 0.12);
+  color: #d6cdff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.plus-btn:hover,
+.send-btn:hover {
+  background: rgba(124, 92, 255, 0.28);
+}
+
+.plus-btn--open {
+  transform: rotate(45deg);
+  background: rgba(124, 92, 255, 0.3);
+}
+
+.send-btn {
+  background: linear-gradient(135deg, #7c5cff, #5227ff);
+  border-color: rgba(124, 92, 255, 0.7);
+  color: #fff;
+}
+
+.plus-menu {
+  position: absolute;
+  bottom: 52px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.4rem;
+  border-radius: 14px;
+  background: rgba(20, 15, 38, 0.95);
+  border: 1px solid rgba(124, 92, 255, 0.3);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.8);
+  animation: menuPop 0.16s ease;
+  z-index: 5;
+}
+
+@keyframes menuPop {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.plus-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.9rem 0.55rem 0.7rem;
+  border: none;
+  background: transparent;
+  color: #e3deff;
+  font-size: 0.9rem;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.plus-item:hover {
+  background: rgba(124, 92, 255, 0.2);
+}
+
+.composer-input {
+  flex: 1;
+  height: 42px;
+  padding: 0 1rem;
+  border-radius: 21px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.3);
+  color: #f0edff;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.composer-input::placeholder {
+  color: #8d86b8;
+}
+
+.composer-input:focus {
+  border-color: rgba(124, 92, 255, 0.6);
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.15);
+}
+

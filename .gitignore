@@ -1,0 +1,80 @@
+# Secrets / env
+.env
+*.env
+!*.env.example
+.vesper-api.env
+.gemini-key
+.gemini-key-vision
+.gemini-key-tasks
+/runtime/swiggy-session.dpapi
+/runtime/swiggy-session.tmp
+_smtp_creds.json
+*.json.key
+*.pem
+*.key
+client_secret*.json
+**/runtime/tokens/*.json
+
+# Python
+venv/
+jarvis_env/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+dist/
+build/
+
+# Nested/leftover git clones
+vesper/
+vesper-1/
+
+# Browser profile (cache/cookies/sessions — never commit)
+mumma/chrome-profile/
+**/chrome-profile/
+
+# Media / models / binaries
+*.log
+*.mp3
+*.wav
+!cursor/public/voice-of-ui.wav
+!cursor/public/vesper-male.wav
+*.onnx
+*.bin
+*.task
+*.exe
+*.png
+!NEXIA_Final/assets/*.png
+!/cursor/src/features/saarthi/assets/void-body.png
+!/cursor/src/features/saarthi/assets/void-depth.png
+
+# Data / DBs
+chroma/
+data/
+*.db
+*.sqlite
+/runtime/whatsapp_schedule.json
+/runtime/screenshot_state.json
+/runtime/game_catalog*.json
+/runtime/vesper-ui-backend.log
+/runtime/vesper_failures/
+/runtime/agent_websites/
+
+# Editor / tooling
+/.automation/
+/runtime/instagram-browser-profile/
+/runtime/instagram-visible-profile/
+/runtime/instagram_browser_jobs.visible.*
+/runtime/instagram_browser_jobs.sqlite*
+.claude/
+.vscode/
+
+/runtime/
+/.venv/
+/*.zip
+*.jks
+*.keystore
+*.pfx
+**/API_KEY.txt
+**/local.properties

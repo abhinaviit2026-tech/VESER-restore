@@ -1,0 +1,17 @@
+html, body { background: #090514; }
+#nexia-artwork {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
+}
+#root, #root .home { background: transparent; }
+#root .presence::before {
+    position: absolute;
+    content: "";
+    inset: 12% 5%;
+    pointer-events: none;
+    background: radial-gradient(circle at center, transparent 36%, #8b43ff22 37%, transparent 39%);
+}

@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/jarvis_bg_dark">
+
+    <!-- ── TOP BAR ─────────────────────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="32dp"
+        android:paddingBottom="6dp"
+        android:background="@color/jarvis_bg_card">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="←"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:textColor="@color/text_secondary"
+            android:minWidth="0dp"
+            android:paddingHorizontal="8dp" />
+
+        <!-- Status -->
+        <TextView
+            android:id="@+id/tvStreamStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="○ Stopped"
+            android:textSize="11sp"
+            android:textColor="@color/text_dim"
+            android:layout_marginEnd="6dp" />
+
+        <TextView
+            android:id="@+id/tvFps"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="FPS: —"
+            android:textSize="10sp"
+            android:textColor="@color/text_dim"
+            android:fontFamily="monospace"
+            android:layout_marginEnd="6dp" />
+
+        <TextView
+            android:id="@+id/tvQuality"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Q: MED"
+            android:textSize="10sp"
+            android:textColor="@color/jarvis_cyan"
+            android:layout_marginEnd="4dp" />
+
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+
+        <!-- FPS quality buttons -->
+        <Button android:id="@+id/btnQ15"
+            android:layout_width="wrap_content" android:layout_height="30dp"
+            android:text="15" android:textSize="10sp" android:layout_marginEnd="2dp"
+            style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp" />
+        <Button android:id="@+id/btnQ30"
+            android:layout_width="wrap_content" android:layout_height="30dp"
+            android:text="30" android:textSize="10sp" android:layout_marginEnd="2dp"
+            style="@style/JarvisButton" android:paddingHorizontal="8dp" />
+        <Button android:id="@+id/btnQ60"
+            android:layout_width="wrap_content" android:layout_height="30dp"
+            android:text="60" android:textSize="10sp" android:layout_marginEnd="4dp"
+            style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp" />
+
+        <Button android:id="@+id/btnLandscape"
+            android:layout_width="wrap_content" android:layout_height="30dp"
+            android:text="🔄" android:textSize="12sp" android:layout_marginEnd="2dp"
+            style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp" />
+
+        <Button android:id="@+id/btnToggleStream"
+            android:layout_width="wrap_content" android:layout_height="30dp"
+            android:text="▶" android:textSize="12sp"
+            style="@style/JarvisButton" android:paddingHorizontal="10dp" />
+    </LinearLayout>
+
+    <!-- ── MODE TOGGLE ──────────────────────────────────────────────── -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:background="@color/jarvis_bg_card"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mode:"
+            android:textSize="10sp"
+            android:textColor="@color/text_dim"
+            android:layout_marginEnd="6dp" />
+
+        <Button android:id="@+id/btnModeWs"
+            android:layout_width="wrap_content" android:layout_height="26dp"
+            android:text="Real-Time (WS)" android:textSize="9sp"
+            android:layout_marginEnd="4dp"
+            style="@style/JarvisButton" android:paddingHorizontal="8dp" />
+
+        <Button android:id="@+id/btnModeWebview"
+            android:layout_width="wrap_content" android:layout_height="26dp"
+            android:text="WebView" android:textSize="9sp"
+            android:layout_marginEnd="4dp"
+            style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp" />
+
+        <Button android:id="@+id/btnModeImageview"
+            android:layout_width="wrap_content" android:layout_height="26dp"
+            android:text="Polling" android:textSize="9sp"
+            style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="10dp"
+        android:paddingTop="3dp"
+        android:paddingBottom="4dp"
+        android:background="@color/jarvis_bg_card">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvLatency"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="RTT -- | Pipe --"
+                android:textColor="@color/jarvis_cyan"
+                android:textSize="9sp"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvDecode"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="Decode -- | Render --"
+                android:textColor="@color/text_dim"
+                android:textSize="9sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvDropped"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Dropped 0 | Timeout 0"
+                android:textColor="@color/text_dim"
+                android:textSize="9sp"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="Input --"
+                android:textColor="@color/text_dim"
+                android:textSize="9sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ── SCREEN AREA ──────────────────────────────────────────────── -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#000000">
+
+        <!-- WebView MJPEG — primary (smooth) -->
+        <WebView
+            android:id="@+id/webViewStream"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="visible" />
+
+        <!-- ImageView fallback -->
+        <ImageView
+            android:id="@+id/ivScreen"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:visibility="gone"
+            android:contentDescription="Laptop screen" />
+
+        <!-- Hint overlay -->
+        <TextView
+            android:id="@+id/tvHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Tap ▶ to start mirroring\n\n👆 Tap = Click\n👆👆 Double tap = Double click\n👆 Long press = Right click\n🤏 Pinch = Scroll\n🔄 Landscape for gaming"
+            android:textSize="14sp"
+            android:textColor="@color/text_dim"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.5"
+            android:padding="24dp" />
+    </FrameLayout>
+
+    <!-- ── KEYBOARD SHORTCUTS ────────────────────────────────────────── -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:background="@color/jarvis_bg_card"
+        android:paddingVertical="5dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:gravity="center_vertical">
+
+            <Button android:id="@+id/btnEsc"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="ESC" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnTab"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Tab" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnEnter"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Enter" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnDelete"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Del" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnCopy"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Copy" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnPaste"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Paste" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnUndo"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Undo" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnRedo"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Redo" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnSelectAll"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Sel All" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnAltTab"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Alt+Tab" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnAltF4"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Alt+F4" android:textSize="10sp" android:layout_marginEnd="3dp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+            <Button android:id="@+id/btnWinD"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="Win+D" android:textSize="10sp"
+                style="@style/JarvisButton.Outlined" android:paddingHorizontal="8dp"/>
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- ── TYPE TEXT ROW ─────────────────────────────────────────────── -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:background="@color/jarvis_bg_card"
+        android:gravity="center_vertical">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:hint="Type on laptop keyboard…"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            app:boxStrokeColor="@color/jarvis_cyan"
+            app:hintTextColor="@color/text_secondary">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etKeyboardInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_primary"
+                android:inputType="text" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <Button android:id="@+id/btnSendText"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:text="TYPE"
+            android:textSize="11sp"
+            style="@style/JarvisButton" />
+    </LinearLayout>
+
+</LinearLayout>

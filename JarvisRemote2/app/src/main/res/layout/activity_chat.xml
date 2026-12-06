@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/jarvis_bg_dark">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="16dp"
+        android:paddingTop="40dp"
+        android:background="@color/jarvis_bg_card">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="←"
+            android:textSize="18sp"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:textColor="@color/text_secondary" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="JARVIS Chat"
+                android:textSize="18sp"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ask anything or give commands"
+                android:textSize="11sp"
+                android:textColor="@color/text_dim" />
+        </LinearLayout>
+
+        <!-- J orb icon -->
+        <TextView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="J"
+            android:textSize="18sp"
+            android:textColor="@color/jarvis_bg_dark"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:background="@drawable/bg_orb_core" />
+    </LinearLayout>
+
+    <!-- Quick chips -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
+
+        <com.google.android.material.chip.ChipGroup
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleLine="true">
+
+            <com.google.android.material.chip.Chip android:id="@+id/chipOpenVscode"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="⌨ VS Code" style="@style/Widget.Material3.Chip.Assist"
+                app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan"/>
+            <com.google.android.material.chip.Chip android:id="@+id/chipSystemStatus"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="📊 Status" style="@style/Widget.Material3.Chip.Assist"
+                app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan"/>
+            <com.google.android.material.chip.Chip android:id="@+id/chipScreenshot"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="📸 Screenshot" style="@style/Widget.Material3.Chip.Assist"
+                app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan"/>
+            <com.google.android.material.chip.Chip android:id="@+id/chipYoutube"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="▶ YouTube" style="@style/Widget.Material3.Chip.Assist"
+                app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan"/>
+            <com.google.android.material.chip.Chip android:id="@+id/chipLock"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="🔒 Lock" style="@style/Widget.Material3.Chip.Assist"
+                app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan"/>
+            <com.google.android.material.chip.Chip android:id="@+id/chipChrome"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="🌐 Chrome" style="@style/Widget.Material3.Chip.Assist"
+                app:chipBackgroundColor="#1A00D4FF" android:textColor="@color/jarvis_cyan"/>
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <!-- Chat messages -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvChat"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp" />
+
+    <!-- Typing indicator -->
+    <TextView
+        android:id="@+id/typingIndicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="  JARVIS is thinking…"
+        android:textSize="12sp"
+        android:textColor="@color/text_dim"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone" />
+
+    <!-- Input row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:background="@color/jarvis_bg_card"
+        android:gravity="center_vertical">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            app:boxStrokeColor="@color/jarvis_cyan"
+            app:hintTextColor="@color/text_secondary"
+            android:hint="Message JARVIS…">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_primary"
+                android:imeOptions="actionSend"
+                android:inputType="text"
+                android:maxLines="3" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/btnSend"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@android:drawable/ic_media_play"
+            app:backgroundTint="@color/jarvis_cyan"
+            app:tint="@color/jarvis_bg_dark"
+            app:fabSize="mini" />
+    </LinearLayout>
+</LinearLayout>

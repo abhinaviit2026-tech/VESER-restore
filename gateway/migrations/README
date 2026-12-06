@@ -1,0 +1,7 @@
+Alembic migrations for the VESPER AI Gateway.
+
+  alembic revision --autogenerate -m "message"   # create a migration
+  alembic upgrade head                            # apply migrations
+  alembic downgrade -1                            # roll back one
+
+The DB URL is taken from the app settings (DATABASE_URL env), not alembic.ini.

@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SAARTHI — Krishna-inspired AI</title><style>
+:root{color-scheme:dark;font-family:Inter,Segoe UI,Arial,sans-serif;--muted:#a598bc;--line:#a782ff35;--accent:#d6b5ff}*{box-sizing:border-box}body{margin:0;background:#05030c;color:#f1eaff;overflow:hidden}#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}header{position:fixed;top:24px;left:28px;pointer-events:none;letter-spacing:.19em}header small{font:10px monospace;color:#b19acb;letter-spacing:.22em}h1{font-size:28px;letter-spacing:.37em;margin:8px 0 5px;font-weight:400}header p{font-size:10px;color:#a69ab9;margin:0;letter-spacing:.14em}.telemetry{position:fixed;top:28px;right:26px;text-align:right;font:11px/1.8 monospace;color:#c5b5e4;pointer-events:none}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d9a9ff;box-shadow:0 0 12px #a75aff;margin-right:7px}.panel{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;background:#0e091bd9;backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:15px;padding:12px 15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;box-shadow:0 8px 45px #0009}button,select{background:#1a1029;color:#ead9ff;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:11px/1.2 monospace;cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#ba86ff;background:#32204c}label{font:10px monospace;color:var(--muted);display:flex;align-items:center;gap:7px}input{accent-color:#b37bff;width:75px}.hint{position:fixed;bottom:91px;text-align:center;left:0;right:0;font:10px monospace;color:#a18ab9;pointer-events:none;letter-spacing:.12em}#status{position:fixed;inset:0;display:grid;place-content:center;background:#080411e8;text-align:center;padding:24px;color:#d7bbff;z-index:5;font:13px/1.8 monospace}#status[hidden]{display:none}.sep{width:1px;height:24px;background:var(--line)}@media(max-width:650px){header{top:17px;left:16px}h1{font-size:22px}.telemetry{top:18px;right:15px;font-size:10px}.panel{bottom:12px;padding:8px;gap:6px;width:calc(100% - 24px)}button,select{padding:8px;font-size:10px}.sep{display:none}.hint{bottom:112px;font-size:9px}label{font-size:9px}}
+
+.panel{display:grid;grid-template-columns:1fr;gap:8px;padding:10px 14px}.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.modes button{min-width:72px;letter-spacing:.07em}.modes button[aria-pressed=true]{background:#58328a;border-color:#d6b5ff;box-shadow:0 0 15px #a66aff44}.hint{bottom:130px}.panel label output{min-width:24px;color:#e7d5ff}.panel input{width:66px}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #dac0ff;outline-offset:2px}.telemetry{max-width:48%}@media(max-width:650px){.panel{padding:8px;gap:5px}.row{gap:5px}.modes button{min-width:0;flex:1 1 26%;padding:8px 5px}.hint{display:none}.panel input{width:48px}.telemetry{font-size:9px}header p{font-size:8px}}
+#livePanel{position:fixed;left:16px;top:120px;width:min(315px,calc(100vw - 32px));padding:12px;background:#10091be8;border:1px solid #9c68e65a;border-radius:12px;z-index:6;max-height:calc(100dvh - 270px);overflow:auto;backdrop-filter:blur(12px);font-size:12px}#livePanel summary{cursor:pointer;letter-spacing:.14em;color:#e0c2ff}#livePanel p{margin:8px 0;line-height:1.5}#livePanel label{display:inline-flex;align-items:center;gap:5px;margin:4px 5px 4px 0;letter-spacing:0}#livePanel button{margin:4px 2px}#livePanel video{width:105px;border-radius:8px;transform:scaleX(-1);display:block;margin:5px 0}#livePanel video[hidden]{display:none}#livePanel meter{width:100%;height:10px}#livePanel input[type=text]{min-width:0;flex:1;background:#0b0613;border:1px solid #8b62be70;color:#fff;border-radius:6px;padding:8px}#sendText{display:flex;gap:4px;align-items:center}#captions{font-size:13px;line-height:1.45;max-height:120px;overflow:auto;overflow-wrap:anywhere}#liveStatus{color:#e0bdff}#livePanel .privacy{font-size:11px;color:#b6a7c7}@media(max-width:700px){#livePanel{left:8px;top:91px;width:min(285px,calc(100vw - 16px));max-height:calc(100dvh - 280px);padding:8px}#livePanel:not([open]){width:auto}}
+/* SAARTHI_CLEAN_UI_V1 */
+body:not(.settings-open) header,body:not(.settings-open) .telemetry,body:not(.settings-open) .panel,body:not(.settings-open) .hint,body:not(.settings-open) #livePanel{display:none!important}
+#cleanDock{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:10px;white-space:nowrap;transition:opacity .25s}
+#cleanDock button{font:11px/1.2 Segoe UI,sans-serif;letter-spacing:.12em;border-radius:24px;padding:11px 17px;background:#0d0819c9;border:1px solid #a681d658;color:#eee0ff;backdrop-filter:blur(10px)}
+#cleanDock #cleanSettings{font-size:16px;padding:8px 13px;letter-spacing:0}
+#cleanDock button[hidden]{display:none}#cleanDock button:disabled{opacity:.5;cursor:wait}
+#cleanDock .privacy-indicator{display:none;color:#bcb0d1;font:10px Segoe UI,sans-serif;letter-spacing:.05em}
+#cleanDock .privacy-indicator.active{display:inline-block}
+body.settings-open #cleanDock{bottom:auto;top:12px;left:50%;}
+#cleanError{position:fixed;z-index:9;bottom:70px;left:50%;transform:translateX(-50%);max-width:90vw;color:#ffd2e5;background:#170b20e8;border:1px solid #e68ca766;padding:10px 16px;border-radius:10px;font:12px/1.4 Segoe UI,sans-serif;text-align:center;white-space:normal}#cleanError[hidden]{display:none}
+@media(max-width:650px){#cleanDock{gap:6px}#cleanDock button{padding:10px 12px}#cleanDock .privacy-indicator{font-size:9px}}
+</style></head><body><canvas id="stage" aria-label="Interactive cosmic humanoid made of GPU particles"></canvas><header><small>INDEPENDENT LIVE LAB / STARTUP V2</small><h1>SAARTHI</h1><p>KRISHNA-INSPIRED AI · VOID FORM</p></header><div class="telemetry"><span class="dot"></span><span id="state">BOOTING</span><br><span id="count">—</span> BODY POINTS<br><span id="fps">—</span> FPS</div><div class="hint">MOVE POINTER / DRAG TO EXPLORE DEPTH</div><div class="panel"><div class="row modes" role="group" aria-label="Animation mode"><button data-mode="startup">STARTUP</button><button data-mode="idle" aria-pressed="true">IDLE</button><button data-mode="listening">LISTEN</button><button data-mode="thinking">THINK</button><button data-mode="speaking">SPEAK</button><button data-mode="shutdown">SHUTDOWN</button></div><div class="row"><label>POINTS <select id="quality"><option value="100000">100K</option><option value="300000" selected>300K</option><option value="500000">500K</option><option value="1000000">1M</option></select></label><button id="pulse">SHOCKWAVE</button><button id="pause" aria-pressed="false">PAUSE</button><label>GLOW <input id="glow" type="range" min="0.4" max="2" value="1" step="0.05"></label><label>ENERGY <input id="energy" type="range" min="0" max="1" value="0.65" step="0.01"><output id="level">65%</output></label><button id="reset">RESET VIEW</button><button id="full">FULLSCREEN</button></div></div><div id="status">INITIALIZING GPU PARTICLES…</div>
+<details id="livePanel" open><summary>LIVE SAARTHI · CONTROLS</summary><p class="privacy">AI spiritual companion, not a deity. Start shares enabled mic/camera with Google Gemini. No local recordings. Turn either off anytime.</p><label>Voice <select id="voice"><option selected>Charon</option><option>Orus</option><option>Algenib</option><option>Algieba</option><option>Achird</option><option>Iapetus</option></select></label><div><label><input id="cameraOn" type="checkbox" checked>Camera</label><label><input id="micOn" type="checkbox" checked>Mic</label><label><input id="echoOn" type="checkbox">Soft space</label></div><button id="connect">START SAMVAD</button><button id="disconnect" disabled>STOP</button><p id="liveStatus" role="status">Ready · local Gemini connection</p><video id="preview" muted playsinline hidden></video><meter id="meter" min="0" max="1" value="0"></meter><form id="sendText"><input id="typed" type="text" maxlength="1000" placeholder="Type a message" aria-label="Message"><button>SEND</button></form><div id="captions"><p id="userText"></p><p id="botText" lang="hi"></p></div></details><script>
+'use strict';
+const ASSETS={body:'assets/void-body.png',depth:'assets/void-depth.png',bg:'assets/void-nebula.webp'};
+const $=id=>document.getElementById(id), canvas=$('stage'), status=$('status');
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+function fail(e){status.hidden=false;status.textContent='VOID could not start: '+(e.message||e)+' — use a WebGL 2 enabled Chrome or Edge browser.';console.error(e)}
+if(!gl){fail(new Error('WebGL 2 unavailable'));}else init().catch(fail);
+async function init(){
+const vert=`#version 300 es
+precision highp float;
+in vec3 aPos; in vec3 aColor; in vec2 aMeta;
+uniform float uTime,uAssemble,uPulse,uGlow,uDpr,uDensity; uniform vec2 uScale,uLook,uPointer; uniform float uHover; uniform vec3 uModes; uniform float uEnergy; uniform vec4 uAudio; uniform vec3 uSpeech;
+out vec3 vColor; out float vAlpha; out float vHalo;
+void main(){
+ float s=aMeta.x, kind=aMeta.y, t=uTime; vec3 p=aPos;
+ float wave=sin(p.y*12.0-t*1.7+p.x*3.5+s*2.0);
+ float tw=0.83+0.17*sin(t*(0.6+s*1.3)+s*38.0);
+ float energy=0.0;
+ float formationAlpha=1.0; float formationSpark=0.0;
+ float listen=uModes.x, think=uModes.y, speak=uModes.z;
+ float power=uEnergy; float head=smoothstep(0.20,0.38,p.y)* (1.0-smoothstep(.29,.42,abs(p.x)));
+ float breath=0.5+0.5*sin(t*1.25);
+ float voice=mix((0.5+0.5*sin(t*8.5+sin(t*3.2)))*(0.55+0.45*sin(t*2.7)),uAudio.x,uAudio.w);
+ if(kind<0.5){
+   float breathing=sin(t*1.22)*(0.010+0.009*speak*power); p.x*=1.0+breathing; p.y+=breathing*0.65;
+   p.x+=0.0019*wave+sin(t*0.8+s*48.0)*0.0018;
+   p.y+=0.0024*sin(t*1.15+p.x*13.0+s*5.0);
+   p.z+=0.004*sin(t*1.3+s*19.0);
+   float dist=length(vec2(p.x,p.y+0.23));
+   float pulseDist=(dist-uPulse*1.5)*8.0; energy=exp(-pulseDist*pulseDist)*sin(uPulse*3.14159)*1.3;
+   p.xy+=normalize(vec2(p.x,p.y+0.23)+vec2(0.0001))*energy*0.052;
+   float flow=pow(0.5+0.5*sin(p.y*17.0+abs(p.x)*5.0-t*2.8),5.0);
+   float ripple=pow(0.5+0.5*sin(dist*22.0-t*5.0),7.0);
+   float neural=pow(0.5+0.5*sin(p.y*38.0+p.x*24.0-t*7.0+s*2.0),8.0);
+   float core=exp(-dot(vec2(p.x,p.y+0.23),vec2(p.x,p.y+0.23))*28.0);
+   float lowerFace=head*exp(-pow((p.y-.34)*7.0,2.0));
+   energy+=0.17*flow+power*(listen*ripple*.82*mix(1.0,.10+.90*uAudio.x,uAudio.w)+think*head*neural*1.55+speak*voice*(core*(1.45+uAudio.y)+lowerFace*(1.2+uAudio.z)));
+   p.xy+=normalize(vec2(p.x,p.y+0.23)+vec2(.0001))*power*(listen*ripple*.014+speak*core*voice*.025);
+   p.x+=think*head*sin(t*8.0+s*60.0)*.005*power;
+   p.z+=power*(listen*ripple*.012+speak*lowerFace*voice*.04+think*head*neural*.025);
+   // SAARTHI_STARTUP_V2: a moving front, sparse dust and individual arrival.
+   float xNorm=clamp((aPos.x+1.04)/2.08,0.0,1.0);
+   float arrival=0.10+0.70*xNorm+0.025*sin(aPos.y*11.0)+0.025*(s-.5);
+   float local=uAssemble-arrival;
+   float settled=smoothstep(-.025,.095,local);
+   float front=exp(-pow((local-.01)*19.0,2.0));
+   float drift=1.0-settled;
+   float angle=s*251.17+t*(1.8+fract(s*17.3)*1.8);
+   float radius=.025+pow(fract(s*91.7),1.5)*.17;
+   p.x+=drift*(.07+cos(angle)*radius+front*.10);
+   p.y+=drift*sin(angle)*radius*.90;
+   p.z+=drift*sin(angle*1.8)*.18;
+   // Only ~3% of unassembled points are visible: no ghost of the complete figure.
+   float sparse=step(.97,fract(s*173.11));
+   float dust=sparse*(.12+.22*front)*smoothstep(0.0,.06,uAssemble);
+   formationAlpha=mix(dust,1.0,settled);
+   formationSpark=front*settled*(1.0-smoothstep(.89,1.0,uAssemble));
+   energy+=formationSpark*.75;
+   float viewReady=smoothstep(.88,1.0,uAssemble);
+   float rx=uLook.y*0.12*viewReady, ry=uLook.x*0.27*viewReady; float cy=cos(ry),sy=sin(ry),cx=cos(rx),sx=sin(rx);
+   p=vec3(cy*p.x+sy*p.z,p.y,-sy*p.x+cy*p.z);
+   p=vec3(p.x,cx*p.y-sx*p.z,sx*p.y+cx*p.z);
+ } else if(kind<1.5){
+   p.x+=sin(t*0.27+p.y*4.0+s*4.0)*0.009; p.y+=cos(t*0.26+p.x*3.0+s*8.0)*0.009;
+   p.xy+=uLook*0.023; tw*=0.7+0.3*sin(t*0.38+s*19.0); formationAlpha=smoothstep(.83,1.0,uAssemble);
+ } else if(kind<2.5){p.xy+=uLook*0.018; tw*=0.62+0.38*sin(t*0.6+s*29.0); formationAlpha=smoothstep(.80,1.0,uAssemble);}
+ else if(kind<3.5){
+   // Orbit: each point retains its own phase, radius and plane.
+   float a=aPos.x+t*(0.38+think*power*.8); float rad=aPos.y*(1.0+listen*power*.06*sin(t*3.0));
+   float tilt=.28+.09*sin(t*.45); float x=cos(a)*rad, y=sin(a)*rad*.29;
+   p=vec3(x*cos(tilt)-y*sin(tilt),.56+x*sin(tilt)+y*cos(tilt),sin(a)*rad*.53);
+   p.xy+=uLook*.035; float tail=pow(.5+.5*sin(a*2.0-t*1.8),5.0);
+   energy=tail*(.65+think*.85*power)+speak*voice*.45*power;
+   formationAlpha=smoothstep(.78,.99,uAssemble);
+ } else if(kind<4.5){
+   // Orbiting stellar dust and a compact breathing chest core.
+   float a=aPos.x+t*(.55+think*.65);float rad=aPos.y*(.88+.12*sin(t*1.8+s*8.0));
+   p=vec3(cos(a)*rad,-.23+sin(a)*rad,sin(a*2.0)*.08);
+   energy=(.35+breath*.45+speak*voice*power*1.4);formationAlpha=smoothstep(.03,.20,uAssemble);
+ }
+ if(kind>4.5){
+   // A white, head-locked vocal energy filament from forehead to chin.
+   float v=aPos.x; float lane=aPos.y; float seed=aPos.z;
+   float amp=uSpeech.x, low=uSpeech.y, high=uSpeech.z;
+   float env=pow(max(0.0,sin(v*3.14159265)),0.65);
+   float rhythm=sin(v*36.0-t*(9.0+high*8.0))+0.35*sin(v*75.0+t*14.0+seed*1.3);
+   float width=(0.002+amp*(0.012+0.018*high))*env;
+   float bend=amp*env*(0.009*sin(v*21.0-t*9.0)+0.003*rhythm);
+   float strand=lane*width*(0.55+0.45*sin(t*6.0+seed*15.0));
+   p=vec3(bend+strand, mix(.87,.225,v)+amp*env*.002*sin(t*12.0+seed*9.0), .205);
+   // Outer dust spreads near the lower face, only during audible speech.
+   if(abs(lane)>1.0){float spread=pow(v,2.1)*amp*(.012+.028*high);p.x+=sign(lane)*spread*seed;p.y-=spread*.25*seed;}
+   float rx=uLook.y*.12,ry=uLook.x*.27,cy=cos(ry),sy=sin(ry),cx=cos(rx),sx=sin(rx);
+   p=vec3(cy*p.x+sy*p.z,p.y,-sy*p.x+cy*p.z);p=vec3(p.x,cx*p.y-sx*p.z,sx*p.y+cx*p.z);
+   energy=amp;
+   tw=0.75+0.25*sin(v*42.0-t*11.0+seed*4.0);
+ }
+ float perspective=1.0/(1.0-p.z*0.16); vec2 screen=p.xy*perspective*uScale;
+ if(kind<0.5 && uHover>0.0 && uAssemble>=.999){vec2 d=(screen-uPointer)/uScale; float repel=exp(-dot(d,d)*65.0)*0.026*uHover; screen+=normalize(d+vec2(0.0001))*repel*uScale;}
+ gl_Position=vec4(screen,0.0,1.0);
+ float lum=max(aColor.r,max(aColor.g,aColor.b));
+ float sz=kind<0.5 ? (0.86+0.8*pow(lum,0.65))*uDensity : (kind<1.5 ? 1.15+lum*0.7 : 0.8+s*1.6); if(kind>2.5)sz*=1.1+energy*.25;
+ gl_PointSize=clamp(sz*uDpr,1.0,7.0);
+ vColor=aColor*(1.0+energy*1.1); if(kind<.5) vColor=mix(vColor,vec3(.75,.46,1.0)*(1.0+energy),clamp(energy*.19,0.0,.4));
+ vAlpha=tw*formationAlpha*(kind<0.5 ? (0.75+energy*0.3) : (kind<1.5 ? 0.48 : 0.7));
+ if(kind>4.5){
+   float amp=uSpeech.x;float fade=smoothstep(.012,.10,amp)*smoothstep(.88,1.0,uAssemble);
+   float v=aPos.x;float edge=smoothstep(0.0,.045,v)*(1.0-smoothstep(.94,1.0,v));
+   float outer=abs(aPos.y)>1.0?.24:1.0;
+   gl_PointSize=clamp((1.05+amp*1.8+aMeta.x*.9)*uDpr,1.0,7.0);
+   vColor=vec3(1.0,1.0,1.0)*(0.72+amp*1.15+uSpeech.y*.23);
+   vAlpha=fade*edge*outer*tw*(.14+.28*amp);
+ }
+ vHalo=kind<0.5 ? 1.0 : 0.5;
+}`;
+const frag=`#version 300 es
+precision highp float;
+in vec3 vColor; in float vAlpha; in float vHalo; uniform float uGlow; out vec4 outColor;
+void main(){vec2 q=gl_PointCoord*2.0-1.0; float r=dot(q,q); if(r>1.0)discard; float core=exp(-r*4.5); float edge=1.0-smoothstep(0.6,1.0,r); float a=(core*0.85+0.15*edge)*vAlpha*edge; outColor=vec4(vColor*(0.75+0.25*uGlow),a);}`;
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+function program(v,f){let p=gl.createProgram(),a=shader(gl.VERTEX_SHADER,v),b=shader(gl.FRAGMENT_SHADER,f);gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;}
+const prog=program(vert,frag);const uniforms={};for(let key of ['uTime','uAssemble','uPulse','uGlow','uDpr','uDensity','uScale','uLook','uPointer','uHover','uModes','uEnergy','uAudio','uSpeech'])uniforms[key]=gl.getUniformLocation(prog,key);
+// Offscreen bloom: draw points into an RGBA8 target, then use a single-pass multi-tap glow.
+const post=program(`#version 300 es\nprecision highp float; out vec2 uv; void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.0-1.0,0,1);}`,`#version 300 es
+precision highp float; in vec2 uv; uniform sampler2D tex; uniform vec2 px; uniform float glow; uniform float formation; out vec4 color;
+void main(){vec3 c=texture(tex,uv).rgb;vec3 b=vec3(0);for(int j=0;j<8;j++){float a=float(j)*0.785398;vec2 d=vec2(cos(a),sin(a))*px;b+=texture(tex,uv+d*4.0).rgb*0.08;b+=texture(tex,uv+d*10.0).rgb*0.045;}vec2 p=uv-0.5;float vign=1.0-smoothstep(.2,.76,length(p));vec3 bg=vec3(.013,.007,.032)+vec3(.025,.008,.05)*vign;vec3 rgb=c+b*glow*0.85+bg*smoothstep(.72,1.0,formation); color=vec4(1.0-exp(-rgb*1.13),1.0);}`);
+const postU={tex:gl.getUniformLocation(post,'tex'),px:gl.getUniformLocation(post,'px'),glow:gl.getUniformLocation(post,'glow'),formation:gl.getUniformLocation(post,'formation')};
+const vao=gl.createVertexArray(), buf=gl.createBuffer(), quad=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(let [n,k,o] of [['aPos',3,0],['aColor',3,12],['aMeta',2,24]]){let loc=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,k,gl.FLOAT,false,32,o);}
+const frame=gl.createFramebuffer(), tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+let dpr=1, scale=[1,1], W,H;
+function resize(){dpr=Math.min(devicePixelRatio||1,innerWidth<700?1.5:1.8,1600/innerWidth,1300/innerHeight);dpr=Math.max(.6,dpr);W=canvas.width=Math.round(innerWidth*dpr);H=canvas.height=Math.round(innerHeight*dpr);const ar=W/H, s=Math.min(.94,ar*1.17);scale=[s/ar,s];gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,frame);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Glow framebuffer unavailable');gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+resize();addEventListener('resize',resize);
+function imageData(url){return new Promise((resolve,reject)=>{let i=new Image();i.onload=()=>{let c=document.createElement('canvas');c.width=792;c.height=840;let ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(i,0,0,792,840);resolve(ctx.getImageData(0,0,792,840).data)};i.onerror=()=>reject(Error('Embedded artwork failed to load'));i.src=url;});}
+const [body,depth,bg]=await Promise.all([imageData(ASSETS.body),imageData(ASSETS.depth),imageData(ASSETS.bg)]);
+function distribution(pixels,isBody){let cdf=new Float32Array(pixels.length/4),sum=0;for(let k=0;k<cdf.length;k++){let i=k*4,a=pixels[i+3]/255,l=Math.max(pixels[i],pixels[i+1],pixels[i+2])/255;let w=a*(isBody?(.09+Math.pow(l,.85)*1.7):Math.pow(l,1.2));sum+=w;cdf[k]=sum;}return {cdf,sum,pixels};}
+const bd=distribution(body,true),nd=distribution(bg,false);
+function pick(d,r){let x=r*d.sum,lo=0,hi=d.cdf.length-1;while(lo<hi){let m=(lo+hi)>>>1;if(d.cdf[m]<x)lo=m+1;else hi=m;}return lo;}
+function rng(seed){return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};}
+let speechAudio=[0,0,0];let liveAudio=[0,0,0,0];let total=0, count=300000, paused=false, clock=0, last=performance.now(), assembly=0,mode='startup',modes=[0,0,0],pulseStart=-10,look=[0,0],target=[0,0],pointer=[0,0],hover=0,hoverTarget=0;
+function make(n){let random=rng(178329),bn=Math.min(70000,Math.round(n*.20)),sn=4200,rn=6200,cn=1600,vn=3600;total=n+bn+sn+rn+cn+vn;let a=new Float32Array(total*8);let pos=0;
+function put(x,y,z,r,g,b,s,kind){a[pos++]=x;a[pos++]=y;a[pos++]=z;a[pos++]=r;a[pos++]=g;a[pos++]=b;a[pos++]=s;a[pos++]=kind;}
+function sample(d,k,kind){for(let j=0;j<k;j++){let p=pick(d,random()),i=p*4,x=(p%792+random())/792*1056,y=(Math.floor(p/792)+random())/840*1120;let r=d.pixels[i]/255,g=d.pixels[i+1]/255,b=d.pixels[i+2]/255,l=Math.max(r,g,b);let gain=kind===0?(.79+0.13*random()):(.59+0.23*random());let z=kind===0?(depth[i]/255-.36)*.39+(random()-.5)*.023:-.24-random()*.15;let base=kind===0?.009:0;put((x-528)/520,(600-y)/520,z,Math.pow(r,1.18)*gain+base,Math.pow(g,1.18)*gain,Math.pow(b,1.13)*gain+base*2,random(),kind);}}
+sample(nd,bn,1);for(let j=0;j<sn;j++){let x=(random()-.5)*4.9,y=(random()-.5)*2.4,l=Math.pow(random(),4)*.65;put(x,y,-.5,l*.68,l*.38,l,random(),2);}sample(bd,n,0);
+for(let j=0;j<rn;j++){let a=random()*Math.PI*2, rad=.49+(random()-.5)*.11, l=.32+Math.pow(random(),3)*.65;put(a,rad,0,l*.74,l*.35,l,random(),3);}
+for(let j=0;j<cn;j++){let a=random()*Math.PI*2,rad=Math.pow(random(),2.2)*.063,l=.20+Math.pow(random(),2)*.65;put(a,rad,0,l*.8,l*.5,l,random(),4);}
+for(let j=0;j<vn;j++){let v=random(),lane=(random()-.5)*2,seed=random();if(j%5===0)lane=(lane<0?-1:1)*(1+random());put(v,lane,seed,1,1,1,random(),5);}
+gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);count=n;$('count').textContent=n.toLocaleString('en-US');}
+if(innerWidth<700){$('quality').value='100000';}make(Number($('quality').value));
+$('quality').onchange=()=>{try{make(Number($('quality').value));}catch(e){fail(e)}};
+const modeButtons=[...document.querySelectorAll('[data-mode]')];
+function setMode(next){if(!['startup','idle','listening','thinking','speaking','shutdown'].includes(next))throw Error('Unknown mode '+next); if(next==='startup'){assembly=0;last=performance.now();}mode=next;if(paused)togglePause();modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));}
+modeButtons.forEach(b=>b.onclick=()=>setMode(b.dataset.mode));setMode('startup');
+$('energy').oninput=()=>{$('level').textContent=Math.round(Number($('energy').value)*100)+'%';};
+$('pulse').onclick=()=>{pulseStart=clock;if(paused)togglePause();};function togglePause(){paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE';$('pause').setAttribute('aria-pressed',paused);}$('pause').onclick=togglePause;
+$('reset').onclick=()=>{target=[0,0];look=[0,0];hoverTarget=0;};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else $('full').textContent='UNAVAILABLE';}catch{$('full').textContent='UNAVAILABLE';}};
+canvas.addEventListener('pointermove',e=>{pointer=[e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2];target=[pointer[0],pointer[1]];hoverTarget=1;});canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointerleave',()=>{target=[0,0];hoverTarget=0;});canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){target=[0,0];hoverTarget=0;}});canvas.addEventListener('pointercancel',()=>{target=[0,0];hoverTarget=0;});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();status.hidden=false;status.textContent='GPU context lost. Reload this page to restart.';});
+let fCount=0,fTime=performance.now();status.hidden=true;
+function render(now){if(gl.isContextLost())return;let realDt=Math.max(0,(now-last)/1000);let dt=Math.min(realDt,.25);last=now;if(!paused)clock+=dt;look[0]+=(target[0]-look[0])*Math.min(1,dt*5);look[1]+=(target[1]-look[1])*Math.min(1,dt*5);hover+=(hoverTarget-hover)*Math.min(1,dt*6);if(!paused){assembly=Math.max(0,Math.min(1,assembly+realDt*(mode==='shutdown'?-1/2.2:1/4.3)));if(mode==='startup'&&assembly>=1)setMode('idle');const targets=[mode==='listening'?1:0,mode==='thinking'?1:0,(mode==='speaking'||(mode==='startup'&&liveAudio[3]&&liveAudio[1]+liveAudio[2]>.025))?1:0];for(let i=0;i<3;i++)modes[i]+=(targets[i]-modes[i])*(1-Math.exp(-dt*5));}let a=assembly;let pulse=(clock-pulseStart)/1.6;pulse=pulse<1?Math.max(0,pulse):0;let glow=Number($('glow').value);$('state').textContent=paused?'PAUSED':mode==='shutdown'?(a<.001?'DORMANT':'DISSOLVING'):mode==='startup'?'MATERIALIZING / '+Math.round(a*100)+'%':pulse>0?'SHOCKWAVE':mode.toUpperCase()+(mode==='speaking'?(liveAudio[3]?' / LIVE':' / DEMO'):'');
+gl.bindFramebuffer(gl.FRAMEBUFFER,frame);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.useProgram(prog);gl.bindVertexArray(vao);gl.uniform1f(uniforms.uTime,clock);gl.uniform1f(uniforms.uAssemble,a);gl.uniform1f(uniforms.uPulse,pulse);gl.uniform1f(uniforms.uGlow,glow);gl.uniform1f(uniforms.uDpr,dpr*Math.min(1.3,Math.max(.65,Math.sqrt(H/760))));gl.uniform1f(uniforms.uDensity,Math.min(1.65,Math.max(.65,Math.pow(300000/count,.25))));gl.uniform2fv(uniforms.uScale,scale);gl.uniform2fv(uniforms.uLook,look);gl.uniform2fv(uniforms.uPointer,pointer);gl.uniform1f(uniforms.uHover,hover);gl.uniform3fv(uniforms.uModes,modes);gl.uniform1f(uniforms.uEnergy,Number($('energy').value));gl.uniform4fv(uniforms.uAudio,liveAudio);gl.uniform3fv(uniforms.uSpeech,speechAudio);gl.drawArrays(gl.POINTS,0,total);
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.useProgram(post);gl.bindVertexArray(quad);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(postU.tex,0);gl.uniform2f(postU.px,1/W,1/H);gl.uniform1f(postU.glow,glow);gl.uniform1f(postU.formation,a);gl.drawArrays(gl.TRIANGLES,0,3);
+fCount++;if(now-fTime>1000){$('fps').textContent=Math.round(fCount*1000/(now-fTime));fCount=0;fTime=now;}requestAnimationFrame(render);}
+window.VOID={get particleCount(){return count},get totalParticles(){return total},get webglError(){return gl.getError()},setQuality:n=>{if(![100000,300000,500000,1000000].includes(n))throw Error('Unsupported count');$('quality').value=String(n);make(n)},setSpeech:(r,b,h)=>{speechAudio=[r,b,h].map(x=>Math.max(0,Math.min(1,Number(x)||0)));},setAudio:(r,b,h,on)=>{liveAudio=[r,b,h,on?1:0].map(x=>Math.max(0,Math.min(1,Number(x)||0)));},get mode(){return mode},get formation(){return assembly},setMode,assemble:()=>setMode('startup'),pulse:()=>{$('pulse').click()},setEnergy:n=>{if(!Number.isFinite(n))throw Error('Invalid energy');$('energy').value=String(Math.max(0,Math.min(1,n)));$('energy').oninput();}};
+requestAnimationFrame(render);
+}
+</script><script src="/live.js"></script><div id="cleanDock" aria-label="Session controls"><button id="cleanStart">START SAMVAD</button><button id="cleanStop" hidden>STOP</button><span id="cleanPrivacy" class="privacy-indicator" role="status"></span><button id="cleanSettings" title="Settings (S)" aria-label="Open settings" aria-expanded="false">⚙</button></div><div id="cleanError" role="alert" hidden></div><script>
+(()=>{const q=id=>document.getElementById(id);const start=q('cleanStart'),stop=q('cleanStop'),settings=q('cleanSettings'),error=q('cleanError');
+function toggle(){const open=document.body.classList.toggle('settings-open');settings.setAttribute('aria-expanded',String(open));settings.setAttribute('aria-label',open?'Close settings':'Open settings');if(open)q('livePanel').open=true;}
+start.onclick=()=>{if(!window.VOID){error.textContent='Initializing particles… try again shortly.';error.hidden=false;return;}if(!sessionStorage.getItem('saarthiConsent')){if(!confirm('Start AI conversation? Enabled microphone and camera streams are sent to Google Gemini. Use Settings to disable either.'))return;sessionStorage.setItem('saarthiConsent','yes');}q('connect').click();};stop.onclick=()=>q('disconnect').click();settings.onclick=toggle;
+function sync(){const busy=q('connect').disabled,st=q('liveStatus').textContent;start.hidden=busy;stop.hidden=!busy;const stream=q('preview').srcObject;const cam=!!stream&&stream.getVideoTracks().some(t=>t.readyState==='live'&&t.enabled);const mic=!!window.SAARTHI_MEDIA?.mic;const badge=q('cleanPrivacy');badge.classList.toggle('active',cam||mic);badge.textContent=[cam?'CAM ON':'',mic?'MIC ON':''].filter(Boolean).join(' · ');if(!busy&&/error|failed|timed out|could not|unavailable/i.test(st)){error.textContent=st;error.hidden=false;}else if(busy)error.hidden=true;}
+new MutationObserver(sync).observe(q('connect'),{attributes:true,attributeFilter:['disabled']});new MutationObserver(sync).observe(q('liveStatus'),{childList:true,subtree:true,characterData:true});setInterval(sync,500);sync();
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea,button')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='s')toggle();if(e.key.toLowerCase()==='f')q('full').click();if(e.key==='Escape'&&document.body.classList.contains('settings-open'))toggle();});})();
+</script></body></html>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vesper</string>
+    <string name="accessibility_desc">Lets Vesper send WhatsApp messages for you by operating WhatsApp\'s screen. Only active for WhatsApp; enable when you want hands-free message sending.</string>
+    <string name="screen_reader_desc">Lets Vesper read the current screen and complete Wi-Fi, Bluetooth, hotspot, or mobile-data changes only after your explicit voice command.</string>
+    <string name="app_tagline">Just A Rather Very Intelligent System</string>
+    <string name="owner_name">Abhinav Singh Chauhan</string>
+    <string name="owner_corp">Hedremo Corporation</string>
+
+    <!-- Connection -->
+    <string name="connection_wifi">WiFi (Local)</string>
+    <string name="connection_remote">Remote (Internet)</string>
+    <string name="connected">Connected</string>
+    <string name="disconnected">Disconnected</string>
+    <string name="connecting">Connecting…</string>
+
+    <!-- Voice -->
+    <string name="wake_word_hint">Say "Activate JARVIS"</string>
+    <string name="listening">Listening…</string>
+    <string name="processing">Processing…</string>
+    <string name="tap_to_speak">Tap to speak</string>
+
+    <!-- Nav labels -->
+    <string name="nav_home">Home</string>
+    <string name="nav_voice">Voice</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_music">Music</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Quick commands -->
+    <string name="cmd_open_vscode">Open VS Code</string>
+    <string name="cmd_close_app">Close App</string>
+    <string name="cmd_screenshot">Screenshot</string>
+    <string name="cmd_lock">Lock PC</string>
+    <string name="cmd_volume_up">Volume Up</string>
+    <string name="cmd_volume_down">Volume Down</string>
+    <string name="cmd_youtube">Open YouTube</string>
+    <string name="cmd_chrome">Open Chrome</string>
+    <string name="cmd_status">System Status</string>
+    <string name="cmd_activate">Activate JARVIS</string>
+</resources>

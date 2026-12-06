@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>InstaReach – Instagram DM Automation</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#0f0f1a;color:#f0f0ff;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex}
+
+    /* Gradients */
+    .ig-grad{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af,#515bd4)}
+    .ig-grad-text{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af,#515bd4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+    /* Sidebar */
+    #sidebar{width:230px;min-width:230px;background:rgba(255,255,255,.03);border-right:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+    .sidebar-logo{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px}
+    .logo-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+    .nav-section{font-size:10px;font-weight:700;letter-spacing:.1em;color:rgba(255,255,255,.25);padding:14px 18px 6px}
+    .nav-item{display:flex;align-items:center;gap:11px;padding:10px 18px;cursor:pointer;border-radius:10px;margin:2px 8px;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.55);transition:all .2s;position:relative}
+    .nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+    .nav-item.active{background:linear-gradient(135deg,rgba(245,133,41,.18),rgba(129,52,175,.18));color:#fff}
+    .nav-item.active::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:2px;background:linear-gradient(180deg,#f58529,#dd2a7b)}
+    .nav-badge{margin-left:auto;background:#dd2a7b;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px}
+    .sidebar-footer{padding:14px;border-top:1px solid rgba(255,255,255,.06);margin-top:auto}
+    .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+    .dot-green{background:#4ade80}
+    .dot-yellow{background:#facc15}
+    .dot-red{background:#f87171}
+    .dot-gray{background:#6b7280}
+
+    /* Main */
+    #main{margin-left:230px;padding:26px 30px;flex:1;min-height:100vh}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+    .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff}
+
+    /* Cards */
+    .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;transition:border-color .2s}
+    .card:hover{border-color:rgba(221,42,123,.3)}
+
+    /* Stats */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+    .stat-card{border-radius:14px;padding:18px 20px;border:1px solid rgba(255,255,255,.08)}
+    .stat-label{font-size:11px;font-weight:600;opacity:.55;margin-bottom:6px;letter-spacing:.05em;text-transform:uppercase}
+    .stat-value{font-size:26px;font-weight:800;line-height:1}
+    .stat-sub{font-size:11px;margin-top:5px;opacity:.5}
+
+    /* Buttons */
+    .btn{border:none;border-radius:9px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+    .btn-primary{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);color:#fff}
+    .btn-primary:hover{opacity:.85;transform:translateY(-1px)}
+    .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .btn-secondary{background:rgba(255,255,255,.07);color:#f0f0ff;border:1px solid rgba(255,255,255,.12)}
+    .btn-secondary:hover{background:rgba(255,255,255,.12)}
+    .btn-danger{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.25)}
+    .btn-danger:hover{background:rgba(239,68,68,.28)}
+    .btn-success{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.25)}
+    .btn-success:hover{background:rgba(74,222,128,.28)}
+    .btn-sm{padding:5px 12px;font-size:12px}
+    .btn-xs{padding:3px 9px;font-size:11px}
+
+    /* Inputs */
+    .inp{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:9px 13px;color:#f0f0ff;font-size:13px;width:100%;outline:none;transition:border-color .2s;font-family:inherit}
+    .inp:focus{border-color:#dd2a7b;box-shadow:0 0 0 3px rgba(221,42,123,.12)}
+    .inp::placeholder{color:rgba(255,255,255,.25)}
+    textarea.inp{resize:vertical;min-height:90px}
+    select.inp{cursor:pointer}
+    label{display:block;font-size:12px;font-weight:500;color:rgba(255,255,255,.55);margin-bottom:5px}
+    .form-group{margin-bottom:14px}
+    .form-row{display:grid;gap:12px}
+
+    /* Table */
+    .table-wrap{overflow-x:auto;border-radius:12px;border:1px solid rgba(255,255,255,.07)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    thead tr{background:rgba(255,255,255,.04)}
+    th{padding:11px 14px;text-align:left;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.4);white-space:nowrap}
+    td{padding:12px 14px;border-top:1px solid rgba(255,255,255,.05);vertical-align:middle}
+    tr:hover td{background:rgba(255,255,255,.02)}
+
+    /* Badges */
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
+    .badge-green{background:rgba(74,222,128,.15);color:#4ade80}
+    .badge-yellow{background:rgba(250,204,21,.15);color:#facc15}
+    .badge-blue{background:rgba(96,165,250,.15);color:#60a5fa}
+    .badge-red{background:rgba(248,113,113,.15);color:#f87171}
+    .badge-purple{background:rgba(192,132,252,.15);color:#c084fc}
+    .badge-gray{background:rgba(107,114,128,.15);color:#9ca3af}
+
+    /* Progress */
+    .progress-track{background:rgba(255,255,255,.08);border-radius:99px;height:5px;overflow:hidden}
+    .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#f58529,#dd2a7b);transition:width .8s ease}
+
+    /* Toggle */
+    .toggle{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+    .toggle input{display:none}
+    .tgl-track{width:40px;height:22px;background:rgba(255,255,255,.15);border-radius:99px;transition:background .2s;position:relative}
+    .tgl-thumb{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+    .toggle input:checked~.tgl-track{background:linear-gradient(90deg,#f58529,#dd2a7b)}
+    .toggle input:checked~.tgl-track .tgl-thumb{left:21px}
+
+    /* Modal */
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:999;opacity:0;pointer-events:none;transition:opacity .25s}
+    .modal-bg.open{opacity:1;pointer-events:all}
+    .modal{background:#1a1a2e;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:26px;width:500px;max-width:95vw;transform:scale(.94) translateY(20px);transition:transform .25s;max-height:88vh;overflow-y:auto}
+    .modal-bg.open .modal{transform:scale(1) translateY(0)}
+    .modal-title{font-size:17px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+    .modal-close{cursor:pointer;opacity:.5;font-size:22px;line-height:1;background:none;border:none;color:inherit}
+
+    /* Toast */
+    #toasts{position:fixed;bottom:22px;right:22px;z-index:1100;display:flex;flex-direction:column;gap:8px}
+    .toast{background:#1e1e32;border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:12px 16px;display:flex;align-items:center;gap:10px;min-width:240px;animation:toastIn .3s ease;box-shadow:0 6px 28px rgba(0,0,0,.4);font-size:13px}
+    .toast.success{border-color:rgba(74,222,128,.3)}
+    .toast.error{border-color:rgba(248,113,113,.3)}
+    .toast.info{border-color:rgba(96,165,250,.3)}
+    @keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Misc */
+    .section-title{font-size:17px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .link-url{font-size:12px;color:#60a5fa;word-break:break-all}
+    .empty-state{text-align:center;padding:40px;color:rgba(255,255,255,.3);font-size:13px}
+    .chart-bars{display:flex;align-items:flex-end;gap:6px;height:70px}
+    .chart-bar{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#dd2a7b,#8134af);min-height:3px}
+    .chart-labels{display:flex;gap:6px;margin-top:5px}
+    .chart-label{flex:1;text-align:center;font-size:10px;color:rgba(255,255,255,.35)}
+    .fab{position:fixed;bottom:28px;right:28px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;z-index:200;box-shadow:0 6px 22px rgba(221,42,123,.4);transition:transform .2s;border:none;color:#fff}
+    .fab:hover{transform:scale(1.1)}
+    .log-entry{font-size:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:8px}
+    .api-offline{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);border-radius:10px;padding:10px 14px;font-size:13px;color:#f87171;margin-bottom:14px;display:none}
+    @media(max-width:900px){#sidebar{display:none}#main{margin-left:0}.stats-grid{grid-template-columns:1fr 1fr}.two-col,.three-col{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon ig-grad">📸</div>
+    <div>
+      <div style="font-weight:800;font-size:14px">InstaReach</div>
+      <div style="font-size:10px;opacity:.4;margin-top:1px">DM Automation Pro</div>
+    </div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:8px 0">
+    <div class="nav-section">MAIN</div>
+    <div class="nav-item active" data-page="dashboard">📊 Dashboard</div>
+    <div class="nav-item" data-page="campaigns">🚀 Campaigns <span class="nav-badge" id="active-badge">0</span></div>
+    <div class="nav-item" data-page="quick-dm">⚡ Quick DM</div>
+    <div class="nav-section">CONTENT</div>
+    <div class="nav-item" data-page="templates">✉️ Templates</div>
+    <div class="nav-item" data-page="links">🔗 Links</div>
+    <div class="nav-section">SETUP</div>
+    <div class="nav-item" data-page="accounts">👤 Accounts</div>
+    <div class="nav-item" data-page="targets">🎯 Target Lists</div>
+    <div class="nav-item" data-page="logs">📋 DM Logs</div>
+    <div class="nav-item" data-page="analytics">📈 Analytics</div>
+  </div>
+  <div class="sidebar-footer">
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+      <span class="status-dot" id="api-status-dot" style="background:#6b7280"></span>
+      <span id="api-status-text" style="opacity:.5">Connecting…</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main id="main">
+  <div class="topbar">
+    <div>
+      <h1 style="font-size:21px;font-weight:800" id="page-title">Dashboard</h1>
+      <div style="font-size:12px;opacity:.4;margin-top:2px" id="page-sub">Real-time Instagram DM Automation</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div id="api-offline-banner" style="font-size:12px;color:#f87171;display:none">⚠ API Offline</div>
+      <button class="btn btn-primary" onclick="openModal('campaignModal')">＋ New Campaign</button>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <section id="page-dashboard">
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card"><div class="stat-label">DMs Sent Total</div><div class="stat-value ig-grad-text" id="stat-sent">–</div><div class="stat-sub">All campaigns</div></div>
+      <div class="stat-card"><div class="stat-label">Link Clicks</div><div class="stat-value ig-grad-text" id="stat-clicks">–</div><div class="stat-sub">Tracked links</div></div>
+      <div class="stat-card"><div class="stat-label">Active Campaigns</div><div class="stat-value ig-grad-text" id="stat-campaigns">–</div><div class="stat-sub">Running now</div></div>
+      <div class="stat-card"><div class="stat-label">Connected Accounts</div><div class="stat-value ig-grad-text" id="stat-accounts">–</div><div class="stat-sub">Active sessions</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="section-title" style="font-size:14px">📬 Last 7 Days Activity</div>
+        <div class="chart-bars" id="dash-chart"></div>
+        <div class="chart-labels" id="dash-labels"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="font-size:14px">🔴 Live Log</div>
+        <div id="live-log" style="max-height:140px;overflow-y:auto">
+          <div class="empty-state">No activity yet</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div class="section-title" style="margin:0;font-size:14px">🏃 Active Campaigns</div>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('campaigns')">View All →</button>
+      </div>
+      <div id="dash-campaigns"><div class="empty-state">No campaigns yet</div></div>
+    </div>
+  </section>
+
+  <!-- ═══ CAMPAIGNS ═══ -->
+  <section id="page-campaigns" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div class="section-title" style="margin:0">🚀 All Campaigns</div>
+      <button class="btn btn-primary" onclick="openModal('campaignModal')">＋ New Campaign</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Campaign</th><th>Account</th><th>Status</th><th>Sent</th><th>Progress</th><th>Clicks</th><th>Rate/hr</th><th>Actions</th></tr></thead>
+        <tbody id="campaigns-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ QUICK DM ═══ -->
+  <section id="page-quick-dm" style="display:none">
+    <div class="section-title">⚡ Quick Send DM</div>
+    <div class="two-col">
+      <div class="card">
+        <div class="form-group">
+          <label>Account to send from</label>
+          <select class="inp" id="qd-account"></select>
+        </div>
+        <div class="form-group">
+          <label>Target Username</label>
+          <input class="inp" id="qd-username" placeholder="@username (without @)" />
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea class="inp" id="qd-message" placeholder="Type your message here…&#10;&#10;Variables: {{username}} {{link}} {{first_name}}"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Link to include (optional)</label>
+          <select class="inp" id="qd-link">
+            <option value="">No link</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="sendQuickDM()" id="qd-send-btn">
+          📤 Send DM
+        </button>
+        <div style="font-size:11px;opacity:.4;margin-top:8px;text-align:center">
+          Account must be logged in to send real DMs. Otherwise runs in demo mode.
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">💬 Message Preview</div>
+        <div id="qd-preview" style="background:rgba(255,255,255,.04);border-radius:10px;padding:14px;font-size:13px;white-space:pre-wrap;min-height:120px;color:rgba(255,255,255,.7)">
+          Your message will appear here…
+        </div>
+        <div style="margin-top:14px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">Use a saved template:</div>
+          <div id="qd-templates" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TEMPLATES ═══ -->
+  <section id="page-templates" style="display:none">
+    <div class="section-title">✉️ Message Templates</div>
+    <div class="two-col">
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">Create / Edit Template</div>
+        <input type="hidden" id="tpl-editing-id" />
+        <div class="form-group"><label>Template Name</label><input class="inp" id="tpl-name" placeholder="e.g. Product Launch" /></div>
+        <div class="form-group">
+          <label>Message Body</label>
+          <textarea class="inp" id="tpl-body" style="min-height:130px" placeholder="Hey {{username}} 👋&#10;Check this out: {{link}}"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Click to insert variable</label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+            <span class="badge badge-purple" style="cursor:pointer" onclick="insertVar('{{username}}')">{{username}}</span>
+            <span class="badge badge-blue" style="cursor:pointer" onclick="insertVar('{{first_name}}')">{{first_name}}</span>
+            <span class="badge badge-green" style="cursor:pointer" onclick="insertVar('{{link}}')">{{link}}</span>
+            <span class="badge badge-yellow" style="cursor:pointer" onclick="insertVar('{{date}}')">{{date}}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" style="flex:1" onclick="saveTemplate()">💾 Save Template</button>
+          <button class="btn btn-secondary" onclick="clearTemplate()">✕ Clear</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">Saved Templates</div>
+        <div id="templates-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ LINKS ═══ -->
+  <section id="page-links" style="display:none">
+    <div class="section-title">🔗 Link Manager</div>
+    <div class="two-col">
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">Add Tracked Link</div>
+        <div class="form-group"><label>Label</label><input class="inp" id="lnk-label" placeholder="e.g. Summer Sale Page" /></div>
+        <div class="form-group"><label>Original URL</label><input class="inp" id="lnk-url" placeholder="https://yoursite.com/page" /></div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;opacity:.6">UTM Parameters (optional)</div>
+        <div class="form-row" style="grid-template-columns:1fr 1fr">
+          <div><label>Source</label><input class="inp" id="lnk-source" placeholder="instagram" /></div>
+          <div><label>Medium</label><input class="inp" id="lnk-medium" placeholder="dm" /></div>
+          <div><label>Campaign</label><input class="inp" id="lnk-campaign" placeholder="summer_sale" /></div>
+          <div><label>Content</label><input class="inp" id="lnk-content" placeholder="variant_a" /></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="addLink()">🔗 Create Tracked Link</button>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">Tracked Links</div>
+        <div id="links-list" style="display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ACCOUNTS ═══ -->
+  <section id="page-accounts" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div class="section-title" style="margin:0">👤 Instagram Accounts</div>
+      <button class="btn btn-primary" onclick="openModal('accountModal')">＋ Add Account</button>
+    </div>
+    <div id="accounts-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px"></div>
+  </section>
+
+  <!-- ═══ TARGET LISTS ═══ -->
+  <section id="page-targets" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div class="section-title" style="margin:0">🎯 Target Lists</div>
+      <button class="btn btn-primary" onclick="openModal('listModal')">＋ New List</button>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">Your Lists</div>
+        <div id="lists-container" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">📥 Bulk Import Usernames</div>
+        <div class="form-group"><label>Import into list</label><select class="inp" id="import-list-id"></select></div>
+        <div class="form-group"><label>Usernames (one per line, with or without @)</label><textarea class="inp" id="import-usernames" style="min-height:140px" placeholder="john_doe&#10;@jane_smith&#10;user_123"></textarea></div>
+        <button class="btn btn-primary" style="width:100%" onclick="bulkImport()">📥 Import</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ LOGS ═══ -->
+  <section id="page-logs" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div class="section-title" style="margin:0">📋 DM Logs</div>
+      <button class="btn btn-secondary btn-sm" onclick="loadLogs()">🔄 Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Target</th><th>Campaign</th><th>Status</th><th>Error</th><th>Sent At</th></tr></thead>
+        <tbody id="logs-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ ANALYTICS ═══ -->
+  <section id="page-analytics" style="display:none">
+    <div class="section-title">📈 Analytics</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total Sent</div><div class="stat-value ig-grad-text" id="an-sent">–</div></div>
+      <div class="stat-card"><div class="stat-label">Total Clicks</div><div class="stat-value ig-grad-text" id="an-clicks">–</div></div>
+      <div class="stat-card"><div class="stat-label">Active Accts</div><div class="stat-value ig-grad-text" id="an-accts">–</div></div>
+      <div class="stat-card"><div class="stat-label">Active Camps</div><div class="stat-value ig-grad-text" id="an-camps">–</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">Campaign Performance</div>
+        <div id="analytics-camps" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">Top Links by Clicks</div>
+        <div id="analytics-links" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ══ MODALS ══ -->
+
+<!-- New Campaign -->
+<div class="modal-bg" id="campaignModal">
+  <div class="modal">
+    <div class="modal-title">🚀 New Campaign <button class="modal-close" onclick="closeModal('campaignModal')">×</button></div>
+    <div class="form-group"><label>Campaign Name</label><input class="inp" id="cm-name" placeholder="e.g. Summer Promo Blast" /></div>
+    <div class="form-group"><label>Account (must be logged in)</label><select class="inp" id="cm-account"></select></div>
+    <div class="form-group"><label>Target List</label><select class="inp" id="cm-list"></select></div>
+    <div class="form-group"><label>Message Template</label><select class="inp" id="cm-template"></select></div>
+    <div class="form-group"><label>Link to share (optional)</label><select class="inp" id="cm-link"><option value="">No link</option></select></div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr">
+      <div><label>DMs per Hour</label><input class="inp" type="number" id="cm-rate" value="20" min="5" max="60" /></div>
+      <div><label>Schedule (optional)</label><input class="inp" type="datetime-local" id="cm-schedule" /></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-primary" style="flex:1" onclick="createCampaign()">🚀 Create &amp; Start</button>
+      <button class="btn btn-secondary" onclick="closeModal('campaignModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Account -->
+<div class="modal-bg" id="accountModal">
+  <div class="modal">
+    <div class="modal-title">👤 Add Instagram Account <button class="modal-close" onclick="closeModal('accountModal')">×</button></div>
+    <div class="form-group"><label>Username (without @)</label><input class="inp" id="ac-user" placeholder="your_username" /></div>
+    <div class="form-group"><label>Password</label><input class="inp" type="password" id="ac-pass" placeholder="••••••••" /></div>
+    <div class="form-group"><label>2FA Secret Key (optional — TOTP)</label><input class="inp" id="ac-2fa" placeholder="JBSWY3DPEHPK3PXP" /></div>
+    <div class="form-group"><label>Proxy (optional)</label><input class="inp" id="ac-proxy" placeholder="socks5://user:pass@host:port" /></div>
+    <div style="background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.2);border-radius:10px;padding:12px;font-size:12px;color:#facc15;margin-bottom:14px">
+      ⚠️ After adding, click <b>Login</b> to connect. Instagram may ask for a verification code the first time.
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" style="flex:1" onclick="addAccount()">✅ Add Account</button>
+      <button class="btn btn-secondary" onclick="closeModal('accountModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- New List -->
+<div class="modal-bg" id="listModal">
+  <div class="modal">
+    <div class="modal-title">🎯 New Target List <button class="modal-close" onclick="closeModal('listModal')">×</button></div>
+    <div class="form-group"><label>List Name</label><input class="inp" id="ls-name" placeholder="e.g. Competitor Followers" /></div>
+    <div class="form-group"><label>Description (optional)</label><input class="inp" id="ls-desc" placeholder="e.g. Users who follow @rival" /></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" style="flex:1" onclick="createList()">✅ Create List</button>
+      <button class="btn btn-secondary" onclick="closeModal('listModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<button class="fab ig-grad" onclick="openModal('campaignModal')">＋</button>
+
+<script>
+const API = 'http://localhost:8000';
+let _accounts = [], _templates = [], _links = [], _lists = [];
+
+// ── Routing ────────────────────────────────────
+function navigate(page) {
+  document.querySelectorAll('[id^=page-]').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const section = document.getElementById('page-' + page);
+  if (section) section.style.display = '';
+  const nav = document.querySelector(`[data-page="${page}"]`);
+  if (nav) nav.classList.add('active');
+  const titles = { dashboard:'Dashboard', campaigns:'Campaigns', 'quick-dm':'Quick DM',
+    templates:'Message Templates', links:'Link Manager', accounts:'Accounts',
+    targets:'Target Lists', logs:'DM Logs', analytics:'Analytics' };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  loadPage(page);
+}
+document.querySelectorAll('.nav-item').forEach(n => {
+  n.addEventListener('click', () => navigate(n.dataset.page));
+});
+
+function loadPage(p) {
+  if (p === 'dashboard') loadDashboard();
+  else if (p === 'campaigns') loadCampaigns();
+  else if (p === 'quick-dm') loadQuickDM();
+  else if (p === 'templates') loadTemplates();
+  else if (p === 'links') loadLinks();
+  else if (p === 'accounts') loadAccounts();
+  else if (p === 'targets') loadTargets();
+  else if (p === 'logs') loadLogs();
+  else if (p === 'analytics') loadAnalytics();
+}
+
+// ── API helpers ────────────────────────────────
+async function api(method, path, body) {
+  try {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(API + path, opts);
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({ detail: r.statusText }));
+      throw new Error(err.detail || r.statusText);
+    }
+    return await r.json();
+  } catch (e) {
+    if (e.message === 'Failed to fetch') setApiStatus(false);
+    throw e;
+  }
+}
+const GET = p => api('GET', p);
+const POST = (p, b) => api('POST', p, b);
+const PUT = (p, b) => api('PUT', p, b);
+const DEL = p => api('DELETE', p);
+
+// ── API Status ─────────────────────────────────
+let apiOnline = false;
+function setApiStatus(online) {
+  apiOnline = online;
+  const dot = document.getElementById('api-status-dot');
+  const txt = document.getElementById('api-status-text');
+  const banner = document.getElementById('api-offline-banner');
+  dot.style.background = online ? '#4ade80' : '#f87171';
+  txt.textContent = online ? 'API Online' : 'API Offline';
+  banner.style.display = online ? 'none' : '';
+}
+async function checkAPI() {
+  try {
+    await fetch(API + '/api/analytics');
+    setApiStatus(true);
+  } catch { setApiStatus(false); }
+}
+
+// ── Shared data loaders ────────────────────────
+async function refreshShared() {
+  [_accounts, _templates, _links, _lists] = await Promise.all([
+    GET('/api/accounts').catch(() => []),
+    GET('/api/templates').catch(() => []),
+    GET('/api/links').catch(() => []),
+    GET('/api/lists').catch(() => []),
+  ]);
+  populateSelects();
+}
+
+function populateSelects() {
+  // Accounts selects
+  const acctOpts = _accounts.map(a => `<option value="${a.id}">${a.username} (${a.status})</option>`).join('');
+  setInnerHTML(['cm-account', 'qd-account'], acctOpts || '<option>No accounts – add one first</option>');
+
+  // Lists selects
+  const listOpts = _lists.map(l => `<option value="${l.id}">${l.name} (${l.count} users)</option>`).join('');
+  setInnerHTML(['cm-list', 'import-list-id'], listOpts || '<option>No lists yet</option>');
+
+  // Templates selects
+  const tplOpts = _templates.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+  setInnerHTML(['cm-template'], tplOpts || '<option>No templates yet</option>');
+
+  // Links selects
+  const lnkOpts = '<option value="">No link</option>' +
+    _links.map(l => `<option value="${l.id}">${l.label} (${l.clicks} clicks)</option>`).join('');
+  setInnerHTML(['cm-link', 'qd-link'], lnkOpts);
+}
+
+function setInnerHTML(ids, html) {
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+}
+
+// ── Dashboard ──────────────────────────────────
+async function loadDashboard() {
+  await refreshShared();
+  const an = await GET('/api/analytics').catch(() => null);
+  if (!an) return;
+  setApiStatus(true);
+
+  document.getElementById('stat-sent').textContent = an.total_sent.toLocaleString();
+  document.getElementById('stat-clicks').textContent = an.total_clicks.toLocaleString();
+  document.getElementById('stat-campaigns').textContent = an.active_campaigns;
+  document.getElementById('stat-accounts').textContent = an.active_accounts;
+  document.getElementById('active-badge').textContent = an.active_campaigns;
+
+  // Chart
+  const days = an.daily_chart;
+  const max = Math.max(...days.map(d => d.count), 1);
+  document.getElementById('dash-chart').innerHTML =
+    (days.length ? days : Array(7).fill({count:0})).map(d =>
+      `<div class="chart-bar" style="height:${Math.max(3,(d.count/max)*66)}px"></div>`
+    ).join('');
+  document.getElementById('dash-labels').innerHTML =
+    (days.length ? days : ['–','–','–','–','–','–','–']).map(d =>
+      `<div class="chart-label">${d.day ? d.day.slice(5) : d}</div>`
+    ).join('');
+
+  // Active campaigns
+  const camps = an.campaigns.filter(c => c.status === 'active' || !c.status);
+  const el = document.getElementById('dash-campaigns');
+  if (!camps.length) { el.innerHTML = '<div class="empty-state">No active campaigns</div>'; return; }
+  el.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Campaign</th><th>Progress</th><th>Sent</th><th>Clicks</th></tr></thead>
+    <tbody>${camps.map(c => `<tr>
+      <td style="font-weight:600">${c.name}</td>
+      <td><div style="min-width:100px">
+        <div class="progress-track"><div class="progress-fill" style="width:${c.total ? Math.round(c.sent/c.total*100) : 0}%"></div></div>
+        <div style="font-size:10px;opacity:.45;margin-top:2px">${c.sent}/${c.total}</div>
+      </div></td>
+      <td>${c.sent}</td>
+      <td style="color:#60a5fa">${c.clicks}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+// ── Campaigns ─────────────────────────────────
+async function loadCampaigns() {
+  const camps = await GET('/api/campaigns').catch(() => []);
+  document.getElementById('active-badge').textContent = camps.filter(c => c.status === 'active').length;
+  const tbody = document.getElementById('campaigns-tbody');
+  if (!camps.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No campaigns yet. Create one!</td></tr>'; return; }
+  tbody.innerHTML = camps.map(c => {
+    const pct = c.total ? Math.round(c.sent / c.total * 100) : 0;
+    return `<tr>
+      <td><div style="font-weight:600">${c.name}</div><div style="font-size:11px;opacity:.4">${c.template_name||''}</div></td>
+      <td style="font-size:12px;opacity:.7">@${c.account_name||'–'}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td>${c.sent.toLocaleString()}/${c.total.toLocaleString()}</td>
+      <td><div style="min-width:90px">
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:10px;opacity:.4;margin-top:2px">${pct}%</div>
+      </div></td>
+      <td style="color:#60a5fa">${c.clicks}</td>
+      <td>${c.rate_per_hour}/hr</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${c.status === 'active'
+            ? `<button class="btn btn-secondary btn-xs" onclick="stopCampaign(${c.id})">⏸ Pause</button>`
+            : c.status === 'draft' || c.status === 'paused' || c.status === 'scheduled'
+            ? `<button class="btn btn-success btn-xs" onclick="startCampaign(${c.id})">▶ Start</button>`
+            : ''}
+          <button class="btn btn-danger btn-xs" onclick="deleteCampaign(${c.id})">🗑</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function createCampaign() {
+  const body = {
+    name: document.getElementById('cm-name').value.trim(),
+    account_id: parseInt(document.getElementById('cm-account').value),
+    list_id: parseInt(document.getElementById('cm-list').value),
+    template_id: parseInt(document.getElementById('cm-template').value),
+    link_id: document.getElementById('cm-link').value ? parseInt(document.getElementById('cm-link').value) : null,
+    rate_per_hour: parseInt(document.getElementById('cm-rate').value) || 20,
+    scheduled_at: document.getElementById('cm-schedule').value || null,
+  };
+  if (!body.name) { toast('Enter a campaign name', 'error'); return; }
+  try {
+    const r = await POST('/api/campaigns', body);
+    // Auto-start if no schedule
+    if (!body.scheduled_at) await POST(`/api/campaigns/${r.id}/start`, {});
+    closeModal('campaignModal');
+    toast(`Campaign "${body.name}" launched! 🚀`, 'success');
+    navigate('campaigns');
+    document.getElementById('cm-name').value = '';
+  } catch (e) { toast('Error: ' + e.message, 'error'); }
+}
+
+async function startCampaign(id) {
+  try {
+    await POST(`/api/campaigns/${id}/start`, {});
+    toast('Campaign started! ▶', 'success');
+    loadCampaigns();
+  } catch (e) { toast('Error: ' + e.message, 'error'); }
+}
+
+async function stopCampaign(id) {
+  await POST(`/api/campaigns/${id}/stop`, {});
+  toast('Campaign paused', 'info');
+  loadCampaigns();
+}
+
+async function deleteCampaign(id) {
+  await DEL(`/api/campaigns/${id}`);
+  toast('Campaign deleted', 'info');
+  loadCampaigns();
+}
+
+// ── Quick DM ──────────────────────────────────
+async function loadQuickDM() {
+  await refreshShared();
+  // Template buttons
+  document.getElementById('qd-templates').innerHTML = _templates.map(t =>
+    `<button class="btn btn-secondary btn-sm" onclick="applyTemplate(${t.id})">${t.name}</button>`
+  ).join('');
+  // Live preview
+  ['qd-username','qd-message','qd-link'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updatePreview);
+  });
+}
+
+function applyTemplate(id) {
+  const t = _templates.find(x => x.id === id);
+  if (t) { document.getElementById('qd-message').value = t.body; updatePreview(); }
+}
+
+function updatePreview() {
+  const user = document.getElementById('qd-username').value || 'username';
+  const lnkId = document.getElementById('qd-link').value;
+  const lnk = lnkId ? (_links.find(l => l.id === parseInt(lnkId))?.short_url || '') : '';
+  let msg = document.getElementById('qd-message').value;
+  msg = msg.replace(/{{username}}/g, user).replace(/{{first_name}}/g, user.split('_')[0])
+           .replace(/{{link}}/g, lnk || '[your link]').replace(/{{date}}/g, new Date().toLocaleDateString('en-IN'));
+  document.getElementById('qd-preview').textContent = msg || 'Your message will appear here…';
+}
+
+async function sendQuickDM() {
+  const account_id = parseInt(document.getElementById('qd-account').value);
+  const username = document.getElementById('qd-username').value.trim().replace(/^@/, '');
+  const lnkId = document.getElementById('qd-link').value;
+  const lnk = lnkId ? (_links.find(l => l.id === parseInt(lnkId))?.short_url || '') : '';
+  let message = document.getElementById('qd-message').value;
+  message = message.replace(/{{username}}/g, username).replace(/{{link}}/g, lnk)
+                   .replace(/{{first_name}}/g, username.split('_')[0]).replace(/{{date}}/g, new Date().toLocaleDateString());
+  if (!username || !message) { toast('Fill in username and message', 'error'); return; }
+  const btn = document.getElementById('qd-send-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Sending…';
+  try {
+    const r = await POST('/api/quick-dm', { account_id, username, message });
+    toast(r.mode === 'demo' ? `Demo: DM to @${username} simulated ✅` : `DM sent to @${username}! ✅`, 'success');
+    addLiveLog(`DM → @${username}`, 'sent');
+  } catch (e) { toast('Error: ' + e.message, 'error'); }
+  btn.disabled = false; btn.innerHTML = '📤 Send DM';
+}
+
+// ── Templates ─────────────────────────────────
+async function loadTemplates() {
+  _templates = await GET('/api/templates').catch(() => []);
+  renderTemplateList();
+}
+
+function renderTemplateList() {
+  const el = document.getElementById('templates-list');
+  if (!_templates.length) { el.innerHTML = '<div class="empty-state">No templates yet</div>'; return; }
+  el.innerHTML = _templates.map(t => `
+    <div class="card" style="padding:14px">
+      <div style="font-weight:600;font-size:13px;margin-bottom:4px">${t.name}</div>
+      <div style="font-size:11px;opacity:.45;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px">${t.body}</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-secondary btn-xs" onclick="editTemplate(${t.id})">✏️ Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteTemplate(${t.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function editTemplate(id) {
+  const t = _templates.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('tpl-editing-id').value = id;
+  document.getElementById('tpl-name').value = t.name;
+  document.getElementById('tpl-body').value = t.body;
+}
+
+function clearTemplate() {
+  document.getElementById('tpl-editing-id').value = '';
+  document.getElementById('tpl-name').value = '';
+  document.getElementById('tpl-body').value = '';
+}
+
+async function saveTemplate() {
+  const id = document.getElementById('tpl-editing-id').value;
+  const name = document.getElementById('tpl-name').value.trim();
+  const body = document.getElementById('tpl-body').value.trim();
+  if (!name || !body) { toast('Fill in name and body', 'error'); return; }
+  try {
+    if (id) { await PUT(`/api/templates/${id}`, { name, body }); toast('Template updated!', 'success'); }
+    else { await POST('/api/templates', { name, body }); toast('Template saved!', 'success'); }
+    clearTemplate(); loadTemplates();
+  } catch (e) { toast('Error: ' + e.message, 'error'); }
+}
+
+async function deleteTemplate(id) {
+  await DEL(`/api/templates/${id}`); toast('Template deleted', 'info'); loadTemplates();
+}
+
+function insertVar(v) {
+  const ta = document.getElementById('tpl-body');
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  ta.value = ta.value.slice(0, s) + v + ta.value.slice(e);
+  ta.focus(); ta.selectionStart = ta.selectionEnd = s + v.length;
+}
+
+// ── Links ─────────────────────────────────────
+async function loadLinks() {
+  _links = await GET('/api/links').catch(() => []);
+  const el = document.getElementById('links-list');
+  if (!_links.length) { el.innerHTML = '<div class="empty-state">No links yet</div>'; return; }
+  el.innerHTML = _links.map(l => `
+    <div class="card" style="padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-weight:600;font-size:13px">${l.label}</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="badge badge-green">${l.clicks} clicks</span>
+          <button class="btn btn-danger btn-xs" onclick="deleteLink(${l.id})">🗑</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);padding:8px 12px;border-radius:8px">
+        <div style="flex:1">
+          <div class="link-url">${l.short_url}</div>
+          <div style="font-size:10px;opacity:.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px">${l.original}</div>
+        </div>
+        <button class="btn btn-secondary btn-xs" onclick="navigator.clipboard.writeText('${l.short_url}').then(()=>toast('Copied!','success'))">Copy</button>
+      </div>
+    </div>`).join('');
+}
+
+async function addLink() {
+  const body = {
+    label: document.getElementById('lnk-label').value.trim() || 'Untitled',
+    original: document.getElementById('lnk-url').value.trim(),
+    utm_source: document.getElementById('lnk-source').value.trim() || null,
+    utm_medium: document.getElementById('lnk-medium').value.trim() || null,
+    utm_campaign: document.getElementById('lnk-campaign').value.trim() || null,
+    utm_content: document.getElementById('lnk-content').value.trim() || null,
+  };
+  if (!body.original) { toast('Enter a URL', 'error'); return; }
+  try {
+    const r = await POST('/api/links', body);
+    toast(`Link created! Short URL: ${r.short_url}`, 'success');
+    ['lnk-label','lnk-url','lnk-source','lnk-medium','lnk-campaign','lnk-content'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    loadLinks();
+  } catch (e) { toast('Error: ' + e.message, 'error'); }
+}
+
+async function deleteLink(id) {
+  await DEL(`/api/links/${id}`); toast('Link deleted', 'info'); loadLinks();
+}
+
+// ── Accounts ──────────────────────────────────
+async function loadAccounts() {
+  _accounts = await GET('/api/accounts').catch(() => []);
+  const el = document.getElementById('accounts-grid');
+  if (!_accounts.length) {
+    el.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:40px">
+      <div style="font-size:40px;margin-bottom:12px">👤</div>
+      <div style="font-size:14px;opacity:.5">No accounts yet. Add your first Instagram account!</div>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="openModal('accountModal')">＋ Add Account</button>
+    </div>`; return;
+  }
+  const colors = ['#f58529','#dd2a7b','#8134af','#515bd4','#06b6d4'];
+  el.innerHTML = _accounts.map((a, i) => `
+    <div class="card" style="padding:18px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div class="avatar" style="width:44px;height:44px;font-size:16px;background:${colors[i%colors.length]}">${a.username[0].toUpperCase()}</div>
+        <div style="flex:1">
+          <div style="font-weight:700">@${a.username}</div>
+          <div style="font-size:11px;opacity:.45">${a.followers.toLocaleString()} followers</div>
+        </div>
+        ${statusBadge(a.status)}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div style="background:rgba(255,255,255,.04);border-radius:9px;padding:10px;text-align:center">
+          <div style="font-size:17px;font-weight:700">${a.dms_sent.toLocaleString()}</div>
+          <div style="font-size:10px;opacity:.4">DMs Sent</div>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border-radius:9px;padding:10px;text-align:center">
+          <div style="font-size:17px;font-weight:700">${a.status === 'active' ? '🟢' : a.status === 'error' ? '🔴' : '⚫'}</div>
+          <div style="font-size:10px;opacity:.4">${a.status}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        ${a.status !== 'active' && a.status !== 'demo'
+          ? `<button class="btn btn-success btn-sm" style="flex:1" onclick="loginAccount(${a.id},this)">🔐 Login</button>`
+          : `<button class="btn btn-secondary btn-sm" style="flex:1" onclick="logoutAccount(${a.id})">🔓 Logout</button>`}
+        <button class="btn btn-danger btn-sm" onclick="deleteAccount(${a.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+async function addAccount() {
+  const body = {
+    username: document.getElementById('ac-user').value.trim().replace(/^@/, ''),
+    password: document.getElementById('ac-pass').value,
+    two_fa: document.getElementById('ac-2fa').value.trim() || null,
+    proxy: document.getElementById('ac-proxy').value.trim() || null,
+  };
+  if (!body.username || !body.password) { toast('Username and password required', 'error'); return; }
+  try {
+    await POST('/api/accounts', body);
+    toast('Account added! Click Login to connect.', 'success');
+    closeModal('accountModal');
+    document.getElementById('ac-user').value = '';
+    document.getElementById('ac-pass').value = '';
+    loadAccounts();
+  } catch (e) { toast('Error: ' + e.message, 'error'); }
+}
+
+async function loginAccount(id, btn) {
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    const r = await POST(`/api/accounts/${id}/login`, {});
+    toast(r.mode === 'demo' ? 'Demo mode active ✅' : 'Login successful! ✅', 'success');
+    loadAccounts();
+  } catch (e) { toast('Login failed: ' + e.message, 'error'); }
+  btn.disabled = false; btn.innerHTML = '🔐 Login';
+}
+
+async function logoutAccount(id) {
+  await POST(`/api/accounts/${id}/logout`, {}); toast('Logged out', 'info'); loadAccounts();
+}
+
+async function deleteAccount(id) {
+  await DEL(`/api/accounts/${id}`); toast('Account removed', 'info'); loadAccounts();
+}
+
+// ── Target Lists ───────────────────────────────
+async function loadTargets() {
+  _lists = await GET('/api/lists').catch(() => []);
+  const el = document.getElementById('lists-container');
+  if (!_lists.length) { el.innerHTML = '<div class="empty-state">No lists yet</div>'; }
+  else {
+    el.innerHTML = _lists.map(l => `
+      <div class="card" style="padding:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-weight:600;font-size:13px">${l.name}</div>
+            <div style="font-size:11px;opacity:.45">${l.description || ''}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="badge badge-blue">${(l.count||0).toLocaleString()} users</span>
+            <button class="btn btn-danger btn-xs" onclick="deleteList(${l.id})">🗑</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  // Populate import select
+  const sel = document.getElementById('import-list-id');
+  sel.innerHTML = _lists.map(l => `<option value="${l.id}">${l.name}</option>`).join('') || '<option>Create a list first</option>';
+}
+
+async function createList() {
+  const name = document.getElementById('ls-name').value.trim();
+  if (!name) { toast('Enter a list name', 'error'); return; }
+  await POST('/api/lists', { name, description: document.getElementById('ls-desc').value.trim() });
+  toast(`List "${name}" created!`, 'success');
+  closeModal('listModal');
+  document.getElementById('ls-name').value = '';
+  document.getElementById('ls-desc').value = '';
+  loadTargets();
+}
+
+async function deleteList(id) {
+  await DEL(`/api/lists/${id}`); toast('List deleted', 'info'); loadTargets();
+}
+
+async function bulkImport() {
+  const lid = document.getElementById('import-list-id').value;
+  const raw = document.getElementById('import-usernames').value.trim();
+  if (!raw || !lid) { toast('Select a list and enter usernames', 'error'); return; }
+  const usernames = raw.split('\n').map(u => u.trim().replace(/^@/, '')).filter(Boolean);
+  try {
+    const r = await POST('/api/lists/import', { list_id: parseInt(lid), usernames });
+    toast(`✅ ${r.imported} imported, ${r.skipped} skipped (duplicates)`, 'success');
+    document.getElementById('import-usernames').value = '';
+    loadTargets();
+  } catch (e) { toast('Error: ' + e.message, 'error'); }
+}
+
+// ── Logs ───────────────────────────────────────
+async function loadLogs() {
+  const logs = await GET('/api/logs?limit=200').catch(() => []);
+  const tbody = document.getElementById('logs-tbody');
+  if (!logs.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No logs yet</td></tr>'; return; }
+  tbody.innerHTML = logs.map(l => `<tr>
+    <td style="font-weight:600">@${l.target_user}</td>
+    <td style="font-size:12px;opacity:.6">${l.campaign_id || '–'}</td>
+    <td>${statusBadge(l.status)}</td>
+    <td style="font-size:11px;color:#f87171">${l.error || ''}</td>
+    <td style="font-size:11px;opacity:.5">${l.sent_at}</td>
+  </tr>`).join('');
+}
+
+// ── Analytics ─────────────────────────────────
+async function loadAnalytics() {
+  const an = await GET('/api/analytics').catch(() => null);
+  const lnks = await GET('/api/links').catch(() => []);
+  if (!an) return;
+  document.getElementById('an-sent').textContent = an.total_sent.toLocaleString();
+  document.getElementById('an-clicks').textContent = an.total_clicks.toLocaleString();
+  document.getElementById('an-accts').textContent = an.active_accounts;
+  document.getElementById('an-camps').textContent = an.active_campaigns;
+
+  const camps = document.getElementById('analytics-camps');
+  camps.innerHTML = an.campaigns.length ? an.campaigns.map(c => {
+    const ctr = c.sent ? Math.round(c.clicks / c.sent * 100) : 0;
+    return `<div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+        <span>${c.name}</span><span style="color:#4ade80">${ctr}% CTR</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,ctr*3)}%"></div></div>
+    </div>`;
+  }).join('') : '<div class="empty-state">No campaigns yet</div>';
+
+  const linksEl = document.getElementById('analytics-links');
+  const sorted = [...lnks].sort((a, b) => b.clicks - a.clicks).slice(0, 5);
+  linksEl.innerHTML = sorted.length ? sorted.map(l => `
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span style="opacity:.8">${l.label}</span>
+      <span class="badge badge-blue">${l.clicks} clicks</span>
+    </div>`).join('') : '<div class="empty-state">No links tracked</div>';
+}
+
+// ── Live Log ───────────────────────────────────
+function addLiveLog(msg, status) {
+  const el = document.getElementById('live-log');
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+  const color = { sent: '#4ade80', failed: '#f87171', demo: '#facc15' }[status] || '#9ca3af';
+  entry.innerHTML = `<span class="status-dot" style="background:${color}"></span><span style="flex:1">${msg}</span><span style="opacity:.4;font-size:10px">${new Date().toLocaleTimeString()}</span>`;
+  const empty = el.querySelector('.empty-state');
+  if (empty) empty.remove();
+  el.insertBefore(entry, el.firstChild);
+  if (el.children.length > 20) el.lastChild.remove();
+}
+
+// ── Status badge ───────────────────────────────
+function statusBadge(s) {
+  const map = { active:'badge-green', paused:'badge-yellow', completed:'badge-blue', scheduled:'badge-purple',
+                error:'badge-red', draft:'badge-gray', sent:'badge-green', failed:'badge-red',
+                demo:'badge-yellow', disconnected:'badge-gray', warning:'badge-yellow' };
+  const icons = { active:'▶', paused:'⏸', completed:'✓', scheduled:'📅', error:'✗', draft:'○',
+                  sent:'✓', failed:'✗', demo:'🎭', disconnected:'○', warning:'⚠' };
+  return `<span class="badge ${map[s]||'badge-gray'}">${icons[s]||''} ${s}</span>`;
+}
+
+// ── Modals ─────────────────────────────────────
+function openModal(id) {
+  refreshShared(); // refresh selects
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+});
+
+// ── Toasts ────────────────────────────────────
+function toast(msg, type = 'info') {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span style="font-size:16px">${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => { el.style.transition = 'all .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+}
+
+// ── Poll active campaigns ──────────────────────
+async function pollCampaigns() {
+  try {
+    const camps = await GET('/api/campaigns');
+    const active = camps.filter(c => c.status === 'active');
+    for (const c of active) {
+      const p = await GET(`/api/campaigns/${c.id}/progress`);
+      if (p.recent_logs && p.recent_logs.length > 0) {
+        const last = p.recent_logs[0];
+        addLiveLog(`@${last.target_user} – ${last.status}`, last.status);
+      }
+    }
+    document.getElementById('active-badge').textContent = active.length;
+  } catch {}
+}
+
+// ── Boot ──────────────────────────────────────
+(async () => {
+  await checkAPI();
+  loadDashboard();
+  setInterval(checkAPI, 10000);
+  setInterval(pollCampaigns, 8000);
+})();
+</script>
+</body>
+</html>
